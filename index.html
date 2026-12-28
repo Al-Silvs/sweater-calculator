@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drop-shoulder sweater calculator</title>
+<meta name="claude:search" content="A knitting calculator for drop-shoulder pullovers. Enter a swatch gauge and body measurements on a form, or answer illustrated questions beside an animated sweater, and get a schematic, a full written pattern and a yarn estimate. Also a sweater pattern generator. Unofficial, based on Amy Herzog's Ultimate Sweater Book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --panel:#EDF1EE; --ink:#1B2420; --muted:#54615A; --rule:#C3CCC6; --field:#849189;
+  --accent:#1F6550; --wool:#D5E6DE; --grid:#1F655038; --warn:#744A00; --warn-bg:#FBEFD2;
+  --sans:"Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#141A17; --panel:#1B2420; --ink:#E4EBE6; --muted:#A3B2A9; --rule:#36443D; --field:#718279;
+    --accent:#7FC3A8; --wool:#24392F; --grid:#7FC3A838; --warn:#E3B55E; --warn-bg:#2C2515;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141A17; --panel:#1B2420; --ink:#E4EBE6; --muted:#A3B2A9; --rule:#36443D; --field:#718279;
+  --accent:#7FC3A8; --wool:#24392F; --grid:#7FC3A838; --warn:#E3B55E; --warn-bg:#2C2515;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45}
+header{padding:28px 24px 22px;max-width:1400px;margin:0 auto}
+h1{font-size:28px;font-weight:700;letter-spacing:-0.01em;margin:0;line-height:1.15}
+header p{margin:4px 0 0;color:var(--muted)}
+.wrap{display:grid;grid-template-columns:350px minmax(0,1fr);gap:48px;max-width:1400px;margin:0 auto;padding:0 24px 56px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
+aside.inputs{align-self:start}
+fieldset{border:0;margin:0 0 26px;padding:0;min-width:0}
+legend,summary{font-weight:700;font-size:18px;padding:0}
+legend{margin-bottom:6px}
+details.group{border-top:1px solid var(--rule)}
+details.group:last-of-type{border-bottom:1px solid var(--rule)}
+summary{padding:12px 0;cursor:pointer}
+summary .now{display:block;font-size:14px;font-weight:400;color:var(--muted);padding-left:18px}
+details[open] summary .now{display:none}
+.group-body{padding:0 0 14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;margin:9px 0}
+.row .hint{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.num{display:flex;align-items:center;gap:6px}
+input[type=number],select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--field);border-radius:4px;padding:6px 8px;width:80px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+select{width:auto;text-align:left}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.u{font-size:14px;color:var(--muted);min-width:20px}
+.gauge{display:grid;grid-template-columns:64px auto 64px auto;gap:8px 10px;align-items:center;justify-content:start;margin:9px 0}
+.gauge input{width:64px}
+.yarninfo{font-size:14px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--field);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;border:0;border-left:1px solid var(--field);background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+.seg button:focus-visible{outline-offset:-3px;outline-color:currentColor}
+.segrow{margin:12px 0}
+.segrow > span{display:block;margin-bottom:4px}
+.check{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.btn{font:inherit;font-size:15px;border:1px solid var(--field);background:transparent;color:var(--ink);border-radius:4px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+aside .btns{margin-top:16px}
+.link{font:inherit;color:var(--accent);background:none;border:0;padding:3px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hidden{display:none !important}
+
+main.out{min-width:0}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin-bottom:20px}
+.tabs{display:flex;gap:4px 20px;flex-wrap:wrap}
+.tabs button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:6px 0;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+#dlMsg{font-size:14px;color:var(--muted);margin:0}
+#dlMsg:not(:empty){margin-bottom:14px}
+.notes-list{margin:0;padding:0;list-style:none}
+.notes-list li{background:var(--warn-bg);color:var(--warn);padding:9px 12px;margin:0 0 8px}
+.asides{margin:20px 0 0;padding:0;list-style:none;color:var(--muted);font-size:15px;max-width:72ch}
+.asides li{margin:0 0 4px}
+.empty{max-width:60ch}
+.empty ul{margin:6px 0 0;padding-left:20px}
+.schem-wrap{overflow-x:auto}
+.schem-wrap svg{display:block;width:100%;min-width:780px;height:auto}
+.caption{font-size:14px;color:var(--muted);margin:8px 0 0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--rule)}
+.summary span{display:block}
+.summary span:first-child{font-size:14px;color:var(--muted)}
+.summary span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+.pattern{font-size:17px;line-height:1.55;max-width:68ch}
+.pattern h3{font-size:21px;margin:30px 0 6px}
+.pattern h4{font-size:17px;margin:16px 0 2px}
+.pattern p{margin:0 0 9px}
+.pattern .meta{font-size:15px;color:var(--muted)}
+.prose{max-width:68ch}
+.prose h3{font-size:18px;margin:26px 0 6px}
+.prose h3:first-child{margin-top:0}
+.prose p,.prose li{margin:0 0 8px}
+.prose ul{margin:0;padding-left:20px}
+.fields{max-width:380px}
+table.t{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;width:100%;max-width:640px}
+table.t th,table.t td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule)}
+table.t th{font-weight:600}
+.tablewrap{overflow-x:auto}
+.big{font-size:26px;font-weight:700}
+#yarnOut,#stitchOut{margin-top:24px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px}
+#guide{position:fixed;inset:0;z-index:10;background:var(--paper);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(400px,1fr)}
+.g-stage{position:relative;min-height:0;min-width:0}
+.g-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.g-side{display:flex;flex-direction:column;min-height:0;min-width:0}
+.g-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 32px 0}
+.g-prog{display:flex;flex:1;max-width:300px;height:12px}
+.g-prog i{flex:1;background:var(--rule);clip-path:polygon(0 0,50% 55%,100% 0,100% 45%,50% 100%,0 45%)}
+.g-prog i.on{background:var(--accent)}
+.g-body{flex:1;overflow-y:auto;padding:36px 32px 24px;display:flex;flex-direction:column}
+.g-body > div{margin:auto 0;width:100%;max-width:560px}
+.g-body h2{font-size:34px;line-height:1.12;letter-spacing:-0.015em;margin:0 0 8px;text-wrap:balance}
+.g-body h2:focus{outline:none}
+.g-body p{margin:0 0 22px;color:var(--muted);max-width:52ch}
+.g-body h2 + .g-opts,.g-body h2 + .g-num,.g-body h2 + .summary{margin-top:24px}
+.g-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+.g-opts button{font:inherit;text-align:left;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+.g-opts canvas{display:block;width:100%;aspect-ratio:1.15;border-radius:4px;margin-bottom:7px}
+.g-opts button:hover canvas{outline:2px solid var(--field);outline-offset:2px}
+.g-opts button[aria-pressed="true"] canvas{outline:3px solid var(--accent);outline-offset:3px}
+.g-opts b{display:block}
+.g-opts span{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
+.g-num{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
+.g-num label{min-width:150px}
+.g-num input[type=number]{font-size:34px;font-weight:700;width:150px;padding:6px 14px}
+.g-num .u{font-size:20px}
+.g-wool{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
+.g-wool button{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer}
+.g-wool button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.g-body p.g-msg{color:var(--warn);margin:8px 0 0;min-height:1.45em}
+.g-foot{display:flex;justify-content:space-between;gap:12px;padding:14px 32px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule)}
+.g-foot .btn,#guideBtn{font-size:17px;padding:10px 20px}
+.g-body .summary{margin:0 0 20px}
+@media (max-width:900px){
+  #guide{grid-template-columns:minmax(0,1fr);grid-template-rows:36vh minmax(0,1fr)}
+  .g-top{padding:12px 18px 0}.g-body{padding:18px 18px 14px}.g-foot{padding-left:18px;padding-right:18px;padding-top:10px}
+  .g-body > div{margin:0}
+  .g-body h2{font-size:26px}
+  .g-opts{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}
+}
+footer{max-width:1400px;margin:0 auto;padding:18px 24px 40px;color:var(--muted);font-size:14px}
+footer p,.credit{max-width:80ch;margin:0}
+@media print{
+  #guide,#guideBtn{display:none !important}
+  aside.inputs,.bar,#dlMsg,header p,.fields,[data-panel=stitch],[data-panel=notes]{display:none !important}
+  [data-panel=pattern],[data-panel=yarn]{break-before:page}
+  .schem-wrap{background:none;padding:0}
+  .schem-wrap svg{min-width:0}
+  .pattern h3{break-after:avoid}
+  .wrap{display:block}
+  .panel{display:block !important;break-inside:auto}
+  body{background:#fff;color:#000}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Drop-shoulder sweater calculator</h1>
+  <p>Enter your gauge and measurements to get a schematic and a written pattern.</p></div>
+  <button type="button" class="btn primary" id="guideBtn">Guide me through it</button>
+</header>
+
+<div class="wrap">
+<aside class="inputs" id="inputs">
+  <fieldset>
+    <legend>Yarn and gauge</legend>
+      <div class="segrow"><span>Units</span>
+        <div class="seg" role="group" aria-label="Units" data-key="unit"><button type="button" data-val="in">Inches</button><button type="button" data-val="cm">Centimetres</button></div>
+      </div>
+      <div class="row">
+        <label for="yarn">Yarn weight</label>
+        <select id="yarn" data-key="yarn">
+          <option value="fingering">Fingering</option>
+          <option value="sport">Sport</option>
+          <option value="dk">DK</option>
+          <option value="worsted">Worsted</option>
+          <option value="aran">Aran</option>
+          <option value="bulky">Bulky</option>
+        </select>
+        <span class="hint" id="yarninfo"></span>
+      </div>
+      <div class="gauge">
+        <input type="number" step="any" min="0" data-key="gSts" aria-label="Stitches counted"><span>sts over</span>
+        <input type="number" step="any" min="0" data-key="gStsOver" data-len="1" aria-label="Width measured"><span class="u"></span>
+        <input type="number" step="any" min="0" data-key="gRows" aria-label="Rows counted"><span>rows over</span>
+        <input type="number" step="any" min="0" data-key="gRowsOver" data-len="1" aria-label="Height measured"><span class="u"></span>
+      </div>
+      <div class="row"><span class="hint">Count on a washed, dried swatch. No swatch yet? <button type="button" class="link" id="fillGauge">Use a typical gauge</button></span></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Your measurements</legend>
+      <div class="row"><label for="bust">Bust or chest</label><div class="num"><input id="bust" type="number" step="any" min="0" data-key="bust" data-len="1"><span class="u"></span></div></div>
+      <div class="row" data-show="split=uneven"><label for="upper">Upper torso</label><div class="num"><input id="upper" type="number" step="any" min="0" data-key="upper" data-len="1"><span class="u"></span></div><span class="hint">Around, high in the armpits</span></div>
+      <div class="row"><label for="hip">Hip</label><div class="num"><input id="hip" type="number" step="any" min="0" data-key="hip" data-len="1"><span class="u"></span></div><span class="hint">Fullest part. Optional for a straight body</span></div>
+      <div class="row" data-show="shape=hourglass"><label for="waist">Waist</label><div class="num"><input id="waist" type="number" step="any" min="0" data-key="waist" data-len="1"><span class="u"></span></div></div>
+      <div class="row" data-show="shape=hourglass"><label for="waistDown">Shoulder to waist</label><div class="num"><input id="waistDown" type="number" step="any" min="0" data-key="waistDown" data-len="1"><span class="u"></span></div><span class="hint">Straight down to the narrowest part</span></div>
+      <div class="row"><label for="setin">Armhole depth</label><div class="num"><input id="setin" type="number" step="any" min="0" data-key="setin" data-len="1"><span class="u"></span></div><span class="hint">Shoulder to where a set-in armhole would end</span></div>
+      <div class="row"><label for="biceps">Biceps</label><div class="num"><input id="biceps" type="number" step="any" min="0" data-key="biceps" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="wrist">Wrist</label><div class="num"><input id="wrist" type="number" step="any" min="0" data-key="wrist" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="length">Sweater length</label><div class="num"><input id="length" type="number" step="any" min="0" data-key="length" data-len="1"><span class="u"></span></div><span class="hint">Shoulder to hem</span></div>
+      <div class="row"><label for="sleeve">Sleeve length</label><div class="num"><input id="sleeve" type="number" step="any" min="0" data-key="sleeve" data-len="1"><span class="u"></span></div><span class="hint">Bottom of armhole to cuff</span></div>
+      <div class="row"><label for="span">Seam-to-seam arm span</label><div class="num"><input id="span" type="number" step="any" min="0" data-key="span" data-len="1"><span class="u"></span></div><span class="hint" data-in="Optional, for slim sleeves. Arms out, from one sleeve seam to the other. Best at least 4 in past each shoulder." data-cm="Optional, for slim sleeves. Arms out, from one sleeve seam to the other. Best at least 10 cm past each shoulder."></span></div>
+  </fieldset>
+
+  <details class="group"><summary>Construction<span class="now" id="nowMake"></span></summary>
+    <div class="group-body">
+      <div class="segrow"><span>Worked</span>
+        <div class="seg" role="group" aria-label="Worked" data-key="method"><button type="button" data-val="flat">Flat</button><button type="button" data-val="round">In the round</button></div>
+      </div>
+      <div class="segrow" data-show="method=round"><span>Above the armholes</span>
+        <div class="seg" role="group" aria-label="Above the armholes" data-key="roundUpper"><button type="button" data-val="divide">Divide, work flat</button><button type="button" data-val="steek">Steek</button></div>
+      </div>
+      <div class="row" data-show="method=round&roundUpper=steek"><label for="steekSts">Steek width</label><div class="num"><input id="steekSts" type="number" step="1" min="0" data-key="steekSts"><span class="u">sts</span></div><span class="hint">Usually 5–10</span></div>
+      <div class="segrow" data-show="method=round"><span>Sleeves</span>
+        <div class="seg" role="group" aria-label="Sleeves" data-key="roundSleeve"><button type="button" data-val="topdown">Top down</button><button type="button" data-val="bottomup">Bottom up</button></div>
+      </div>
+      <div class="segrow"><span>Armholes</span>
+        <div class="seg" role="group" aria-label="Armholes" data-key="construction"><button type="button" data-val="modified">Notched</button><button type="button" data-val="classic">Straight</button></div>
+      </div>
+      <div class="row" data-show="construction=modified"><label for="notch">Notch depth</label><div class="num"><input id="notch" type="number" step="any" min="0" data-key="notch" data-len="1"><span class="u"></span></div><span class="hint" data-in="Usually ¾–1 in" data-cm="Usually 2–2.5 cm"></span></div>
+      <label class="check"><input type="checkbox" data-key="shoulderShape"> Two-step shoulder bind-off</label>
+      <label class="check"><input type="checkbox" data-key="round42"> Adjust cast-ons to fit 2×2 rib</label>
+    </div>
+  </details>
+
+  <details class="group"><summary>Fit<span class="now" id="nowFit"></span></summary>
+    <div class="group-body">
+      <div class="row"><label for="bustEase">Bust ease</label><div class="num"><input id="bustEase" type="number" step="any" min="0" data-key="bustEase" data-len="1"><span class="u"></span></div><span class="hint" data-in="Usually 4–8 in" data-cm="Usually 10–20.5 cm"></span></div>
+      <div class="segrow"><span>Body shape</span>
+        <div class="seg" role="group" aria-label="Body shape" data-key="shape"><button type="button" data-val="straight">Straight</button><button type="button" data-val="sloped">A-line or tapered</button><button type="button" data-val="hourglass">Hourglass</button></div>
+      </div>
+      <div class="row" data-show="shape=sloped|hourglass"><label for="hipEase">Hip ease</label><div class="num"><input id="hipEase" type="number" step="any" min="0" data-key="hipEase" data-len="1"><span class="u"></span></div><span class="hint" data-show="shape=sloped">Well above bust ease for a clear A-line</span><span class="hint" data-show="shape=hourglass">Close to bust ease</span></div>
+      <div class="row" data-show="shape=hourglass"><label for="waistEase">Waist ease</label><div class="num"><input id="waistEase" type="number" step="any" min="0" data-key="waistEase" data-len="1"><span class="u"></span></div><span class="hint">More than at bust and hip</span></div>
+      <div class="segrow" data-show="shape=hourglass"><span>Waist shaping</span>
+        <div class="seg" role="group" aria-label="Waist shaping" data-key="waistAt"><button type="button" data-val="side">Side seams</button><button type="button" data-val="dart">Darts</button></div>
+      </div>
+      <div class="row" data-show="shape=hourglass"><label for="waistStraight">Straight at waist</label><div class="num"><input id="waistStraight" type="number" step="any" min="0" data-key="waistStraight" data-len="1"><span class="u"></span></div></div>
+      <div class="row" data-show="shape=sloped|hourglass"><label for="bodyStraight">Straight below armholes</label><div class="num"><input id="bodyStraight" type="number" step="any" min="0" data-key="bodyStraight" data-len="1"><span class="u"></span></div></div>
+      <div class="segrow"><span>Front and back</span>
+        <div class="seg" role="group" aria-label="Front and back" data-key="split"><button type="button" data-val="even">Same width</button><button type="button" data-val="uneven">Wider front</button></div>
+      </div>
+      <div class="row" data-show="split=uneven"><label for="upperEase">Upper torso ease</label><div class="num"><input id="upperEase" type="number" step="any" min="0" data-key="upperEase" data-len="1"><span class="u"></span></div><span class="hint">Sets the back width</span></div>
+      <div class="segrow"><span>Sleeve fit</span>
+        <div class="seg" role="group" aria-label="Sleeve fit" data-key="sleeveStart"><button type="button" data-val="armhole">Roomy</button><button type="button" data-val="biceps">Slim</button></div>
+      </div>
+      <div class="row" data-show="sleeveStart=armhole"><label for="armExtra">Extra armhole depth</label><div class="num"><input id="armExtra" type="number" step="any" min="0" data-key="armExtra" data-len="1"><span class="u"></span></div><span class="hint" data-in="Usually 1–2 in" data-cm="Usually 2.5–5 cm"></span></div>
+      <div class="row" data-show="sleeveStart=biceps"><label for="bicEase">Biceps ease</label><div class="num"><input id="bicEase" type="number" step="any" min="0" data-key="bicEase" data-len="1"><span class="u"></span></div><span class="hint" data-in="Usually 1–4 in" data-cm="Usually 2.5–10 cm"></span></div>
+      <div class="row"><label for="wristEase">Wrist ease</label><div class="num"><input id="wristEase" type="number" step="any" min="0" data-key="wristEase" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="neckW">Neck width</label><div class="num"><input id="neckW" type="number" step="any" min="0" data-key="neckW" data-len="1"><span class="u"></span></div><span class="hint" data-in="Usually 6–12 in, before the neckband" data-cm="Usually 15–30.5 cm, before the neckband"></span></div>
+    </div>
+  </details>
+
+  <details class="group"><summary>Ribbing and neck depth<span class="now" id="nowTrim"></span></summary>
+    <div class="group-body">
+      <div class="row"><label for="ribBody">Hem ribbing</label><div class="num"><input id="ribBody" type="number" step="any" min="0" data-key="ribBody" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="ribSleeve">Cuff ribbing</label><div class="num"><input id="ribSleeve" type="number" step="any" min="0" data-key="ribSleeve" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="ribNeck">Neckband</label><div class="num"><input id="ribNeck" type="number" step="any" min="0" data-key="ribNeck" data-len="1"><span class="u"></span></div><span class="hint" data-in="Usually ¾–1¼ in" data-cm="Usually 2–3 cm"></span></div>
+      <div class="row"><label for="topStraight">Straight top of sleeve</label><div class="num"><input id="topStraight" type="number" step="any" min="0" data-key="topStraight" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="backNeckD">Back neck depth</label><div class="num"><input id="backNeckD" type="number" step="any" min="0" data-key="backNeckD" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="frontNeckD">Front neck depth</label><div class="num"><input id="frontNeckD" type="number" step="any" min="0" data-key="frontNeckD" data-len="1"><span class="u"></span></div><span class="hint" data-in="Crew 3–3½ in, round 4–5 in, scoop 6 in or more" data-cm="Crew 7.5–9 cm, round 10–12.5 cm, scoop 15 cm or more"></span></div>
+    </div>
+  </details>
+
+  <div class="btns">
+    <button type="button" class="btn" id="loadExample">Load example</button>
+    <button type="button" class="btn" id="reset">Reset</button>
+  </div>
+</aside>
+
+<main class="out">
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="schematic">Schematic</button>
+      <button role="tab" aria-selected="false" data-tab="pattern">Pattern</button>
+      <button role="tab" aria-selected="false" data-tab="yarn">Yarn</button>
+      <button role="tab" aria-selected="false" data-tab="stitch">Stitch repeats</button>
+      <button role="tab" aria-selected="false" data-tab="notes">Book notes</button>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn" onclick="window.print()">Print</button>
+      <button type="button" class="btn primary hidden" id="dlBtn">Download pattern</button>
+    </div>
+  </div>
+  <p id="dlMsg" role="status"></p>
+  <ul class="notes-list" id="warnings"></ul>
+
+  <section class="panel" data-panel="schematic">
+    <div id="schem"></div>
+  </section>
+
+  <section class="panel hidden" data-panel="pattern">
+    <div class="pattern" id="pattern"></div>
+  </section>
+
+  <section class="panel hidden" data-panel="yarn">
+    <div class="prose">
+      <div class="fields">
+      <p>Weigh your swatch for the best estimate.</p>
+      <div class="row"><label for="swW">Swatch width</label><div class="num"><input id="swW" type="number" step="any" min="0" data-key="swW" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="swH">Swatch height</label><div class="num"><input id="swH" type="number" step="any" min="0" data-key="swH" data-len="1"><span class="u"></span></div></div>
+      <div class="row"><label for="swG">Swatch weight</label><div class="num"><input id="swG" type="number" step="any" min="0" data-key="swG"><span class="u">g</span></div><span class="hint">Without yarn tails</span></div>
+      <div class="row"><label for="ballG">Ball weight</label><div class="num"><input id="ballG" type="number" step="any" min="0" data-key="ballG"><span class="u">g</span></div></div>
+      <div class="row"><label for="ballLen">Ball length</label><div class="num"><input id="ballLen" type="number" step="any" min="0" data-key="ballLen" data-len="yd"><span class="u" data-yd></span></div></div>
+      <div class="row"><label for="buffer">Extra to buy</label><div class="num"><input id="buffer" type="number" step="any" min="0" data-key="buffer"><span class="u">%</span></div></div>
+      </div>
+      <div id="yarnOut"></div>
+    </div>
+  </section>
+
+  <section class="panel hidden" data-panel="stitch">
+    <div class="prose">
+      <div class="fields">
+      <p>See how a stitch pattern fits each piece, centred.</p>
+      <div class="row"><label for="patMult">Multiple of</label><div class="num"><input id="patMult" type="number" step="1" min="0" data-key="patMult"><span class="u">sts</span></div></div>
+      <div class="row"><label for="patPlus">Plus</label><div class="num"><input id="patPlus" type="number" step="1" min="0" data-key="patPlus"><span class="u">sts</span></div></div>
+      </div>
+      <div id="stitchOut"></div>
+    </div>
+  </section>
+
+  <section class="panel hidden" data-panel="notes">
+    <div class="prose" id="notes"></div>
+  </section>
+</main>
+</div>
+
+<footer><p data-credit></p></footer>
+
+<section id="guide" class="hidden" role="dialog" aria-modal="true" aria-label="Guided setup">
+  <div class="g-stage"><canvas id="gStage" aria-hidden="true"></canvas></div>
+  <div class="g-side">
+    <div class="g-top">
+      <div class="g-prog" id="gProg" role="img"></div>
+      <div class="seg" role="group" aria-label="Units" data-key="unit"><button type="button" data-val="in">in</button><button type="button" data-val="cm">cm</button></div>
+      <button type="button" class="link" id="gClose">Close</button>
+    </div>
+    <div class="g-body" id="gBody"></div>
+    <div class="g-foot"><button type="button" class="btn" id="gBack">Back</button><button type="button" class="btn primary" id="gNext">Next</button></div>
+  </div>
+</section>
+
+<script>
+(function(){
+const STORE='dropShoulderCalc.v1';
+// Shown under the page, on the last guided step and in the downloaded pattern.
+const CREDIT=`Based on the drop-shoulder method in <cite>Amy Herzog's Ultimate Sweater Book</cite> (2018) by Amy Herzog. This is an unofficial calculator, not affiliated with or endorsed by the author or publisher. Some parts, including all in-the-round instructions, are not from the book, and any mistakes are ours. Check your numbers before you cast on.`;
+const DEFAULTS={
+  unit:'in', yarn:'worsted', gSts:'', gStsOver:4, gRows:'', gRowsOver:4,
+  bust:'', upper:'', setin:'', biceps:'', wrist:'', length:'', sleeve:'', span:'', hip:'', waist:'', waistDown:'',
+  len:'hip', wool:'pine', shape:'straight', hipEase:6, waistEase:9, waistAt:'side', waistStraight:1, bodyStraight:2,
+  construction:'modified', notch:1, sleeveStart:'armhole', armExtra:2, bicEase:3,
+  bustEase:6, split:'even', upperEase:6, wristEase:3, neckW:8,
+  shoulderShape:true, round42:true, method:'flat', roundUpper:'divide', roundSleeve:'topdown', steekSts:5,
+  ribBody:2.25, ribSleeve:3, ribNeck:0.75, topStraight:1, backNeckD:1, frontNeckD:2.75,
+  swW:'', swH:'', swG:'', ballG:'', ballLen:'', buffer:10, patMult:'', patPlus:0
+};
+// Craft Yarn Council Standard Yarn Weight System (knit gauge per 4 in / 10 cm, needle range).
+// "book" = the basic drop-shoulder pullover's own gauge and needle.
+// "start" = placeholder gauge (CYC stitch midpoint; row figure is a rough guess) for weights the book doesn't cover.
+const YARNS={
+  fingering:{cyc:'CYC 1, Super fine', range:[27,32], needle:'2.25–3.25 mm', start:[28,40],
+    poke:'The tip of your pinky nail should not fit through.'},
+  sport:{cyc:'CYC 2, Fine', range:[23,26], needle:'3.25–3.75 mm', book:[24,36], bookNeedle:'US 4 (3.5 mm)',
+    poke:'The tip of your pinky nail should not fit through.'},
+  dk:{cyc:'CYC 3, Light', range:[21,24], needle:'3.75–4.5 mm', start:[22,30],
+    poke:'The book gives no DK test; it sits between its worsted (pinky tip) and sport (pinky nail) tests.'},
+  worsted:{cyc:'CYC 4, Medium', range:[16,20], needle:'4.5–5.5 mm', book:[20,28], bookNeedle:'US 8 (5 mm)',
+    poke:'The tip of your pinky should not fit through.', extra:'The book\'s worsted version holds one strand of alpaca-merino and one of mohair-silk together.'},
+  aran:{cyc:'CYC 4, Medium', range:[16,20], needle:'4.5–5.5 mm', book:[16,24], bookNeedle:'US 9 (5.5 mm)',
+    poke:'Between the worsted (pinky tip) and bulky (thumb, gently) tests.'},
+  bulky:{cyc:'CYC 5, Bulky', range:[12,15], needle:'5.5–8 mm', start:[14,20],
+    poke:'Use your thumb and don\'t push hard.'}
+};
+const EXAMPLE={unit:'in', yarn:'worsted', gSts:20, gStsOver:4, gRows:28, gRowsOver:4,
+  bust:42, upper:38, setin:8, biceps:12.5, wrist:7, length:29, sleeve:19, span:'',
+  construction:'classic', sleeveStart:'armhole', armExtra:2, bustEase:4, split:'uneven', upperEase:6,
+  wristEase:3, neckW:8, shoulderShape:false, round42:false, method:'flat', ribBody:2, ribSleeve:2, topStraight:1};
+
+let S=load();
+function load(){ try{ const r=localStorage.getItem(STORE); if(r) return Object.assign({},DEFAULTS,JSON.parse(r)); }catch(e){} return Object.assign({},DEFAULTS); }
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
+
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+
+/* ---------- formatting ---------- */
+function fmt(inches){
+  if(!isFinite(inches)) return '–';
+  if(S.unit==='cm'){ const c=Math.round(inches*2.54*2)/2; return (Number.isInteger(c)?c:c.toFixed(1))+' cm'; }
+  const neg=inches<0; let q=Math.round(Math.abs(inches)*4)/4; const w=Math.floor(q+1e-9); const f=Math.round((q-w)*4);
+  const fr=['','¼','½','¾'][f]; return (neg?'−':'')+((w===0&&fr)?fr:(w+fr))+' in';
+}
+function fmtLen(yards){ return S.unit==='cm' ? Math.round(yards*0.9144).toLocaleString()+' m' : Math.round(yards).toLocaleString()+' yd'; }
+const r2e=x=>2*Math.round(x/2);
+const r4p2=x=>4*Math.round((x-2)/4)+2;
+const gaugeTxt=o=>{const m=S.unit==='cm'?10/2.54:4;return `${(o.spi*m).toFixed(1)} sts and ${(o.rpi*m).toFixed(1)} rows`;};
+const inCm=(a,b)=>S.unit==='cm'?b+' cm':a+' in';
+const per=()=>S.unit==='cm'?'10 cm':'4 in';
+const yarnName=()=>S.yarn==='dk'?'DK':S.yarn;
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+const gaugeNote=spi=>{ const [lo,hi]=YARNS[S.yarn].range, n=spi*4; // empty when the gauge suits the yarn weight
+  return n<lo-0.25||n>hi+0.25?`Your gauge of ${n.toFixed(1)} sts per 4 in (10 cm) is outside the usual ${lo}–${hi} for ${yarnName()}. That's fine if you like the fabric.`:''; };
+
+/* ---------- compute ---------- */
+function compute(){
+  const f = S.unit==='cm'?1/2.54:1;
+  const L=k=>{const x=parseFloat(S[k]);return isFinite(x)?Math.round(x*f*1e6)/1e6:NaN}; // rounded so 10.16 cm is exactly 4 in
+  const N=k=>{const x=parseFloat(S[k]);return isFinite(x)?x:NaN};
+  const o={warn:[],info:[],missing:[]};
+  const spi=N('gSts')/L('gStsOver'), rpi=N('gRows')/L('gRowsOver');
+  // Every field in use must hold a number; a blank one would turn the whole pattern into NaN.
+  const need=(k,label)=>{ if(!isFinite(L(k))) o.missing.push({k,label:label||$(`label[for="${k}"]`).textContent}); };
+  if(!(spi>0&&isFinite(spi))) o.missing.push({k:N('gSts')>0?'gStsOver':'gSts',label:'Stitch gauge'});
+  if(!(rpi>0&&isFinite(rpi))) o.missing.push({k:N('gRows')>0?'gRowsOver':'gRows',label:'Row gauge'});
+  const bust=L('bust'), wrist=L('wrist'), length=L('length'), sleeve=L('sleeve');
+  const setin=L('setin'), biceps=L('biceps'), upper=L('upper'), span=L('span');
+  const hip=L('hip'), shaped=S.shape!=='straight', hour=S.shape==='hourglass';
+  const uneven=S.split==='uneven', fromArmhole=S.sleeveStart==='armhole';
+  need('bust');
+  if(uneven) need('upper');
+  if(shaped) need('hip');
+  if(hour){ need('waist'); need('waistDown'); }
+  need(fromArmhole?'setin':'biceps');
+  ['wrist','length','sleeve'].forEach(k=>need(k));
+  if(S.method==='round'&&S.roundUpper==='steek') need('steekSts');
+  if(S.construction==='modified') need('notch');
+  need(fromArmhole?'armExtra':'bicEase');
+  need('bustEase');
+  if(uneven) need('upperEase');
+  if(shaped){ need('hipEase'); need('bodyStraight'); }
+  if(hour){ need('waistEase'); need('waistStraight'); }
+  ['wristEase','neckW','ribBody','ribSleeve','ribNeck','topStraight','backNeckD','frontNeckD'].forEach(k=>need(k));
+  if(o.missing.length) return o;
+  o.spi=spi; o.rpi=rpi;
+
+  const off=gaugeNote(spi); if(off) o.info.push(off);
+
+  // armhole / biceps
+  let A,bic;
+  if(S.sleeveStart==='armhole'){
+    const ex=L('armExtra'); A=setin+ex; bic=2*A;
+    if(ex<1||ex>2) o.info.push(`Traditional drop-shoulder armholes are ${inCm('1–2','2.5–5')} deeper than set-in ones.`);
+  } else {
+    const be=L('bicEase'); bic=biceps+be; A=bic/2;
+    if(be<1||be>4) o.info.push(`The book suggests ${inCm('1–4','2.5–10')} of biceps ease for a slim sleeve.`);
+  }
+  const Ar=r2e(A*rpi); A=Ar/rpi;
+
+  // notch
+  const modified=S.construction==='modified';
+  const notchSts=modified?Math.max(1,Math.round(L('notch')*spi)):0, notchIn=notchSts/spi;
+
+  // body widths
+  const bustEase=L('bustEase'); const B=bust+bustEase;
+  let back,front;
+  if(S.split==='uneven'){ back=(upper+L('upperEase'))/2; front=B-back; }
+  else { back=front=B/2; }
+  // The book sizes a straight body from the largest body circumference.
+  if(!shaped&&hip>bust&&S.len==='crop') o.info.push('Your hip measurement isn\'t used, because a cropped sweater ends above it. To change that, pick another sweater in the guide.');
+  else if(!shaped&&hip>bust){
+    back+=(hip-bust)/2; front+=(hip-bust)/2;
+    o.info.push(`The body width is based on your hip, because it's larger than your bust. Choose an A-line body to widen only the hem.`);
+  }
+  if(bustEase<4) o.warn.push(`Bust ease is below the book's ${inCm('4–8','10–20.5')}.`);
+  if(isFinite(setin)){
+    if(A<setin) o.warn.push(`The armhole (${fmt(A)}) is shallower than your own armhole depth (${fmt(setin)}). The book says that probably won't work.`);
+    else if(A<setin+1 && !isFinite(span)) o.warn.push(`The armhole (${fmt(A)}) is too shallow for a seam at your shoulder. Enter your seam-to-seam arm span so the body can be widened.`);
+  } else if(S.sleeveStart==='biceps') o.info.push('Enter your armhole depth to check that this armhole is deep enough.');
+  if(isFinite(span)){
+    const minPiece=span+2*notchIn;
+    if(back<minPiece||front<minPiece){
+      back=Math.max(back,minPiece); front=Math.max(front,minPiece);
+      o.info.push(`The body was widened to match your ${fmt(span)} arm span.`);
+    }
+  }
+  const rnd=S.round42?r4p2:r2e;
+  const backSts=rnd(back*spi), frontSts=rnd(front*spi);
+
+  // rows
+  const round=S.method==='round', steek=round&&S.roundUpper==='steek';
+  const steekSts=Math.max(1,parseInt(S.steekSts)||5);
+  if(steek&&S.shoulderShape) o.info.push('Steeked shoulders are joined with a three-needle bind-off, so the two-step bind-off is skipped.');
+  const slopeRows=(S.shoulderShape&&!steek)?4:0;
+  const T=r2e(length*rpi), ribBr=r2e(L('ribBody')*rpi);
+  const Hr=T-Ar-slopeRows;
+  if(Hr<=ribBr+2) o.warn.push('The sweater is too short for this armhole depth and ribbing.');
+
+  // body shaping: d values are a piece's stitches compared with its bust count (same change on back and front)
+  const bustW=(backSts+frontSts)/spi, step=S.round42?4:2;
+  const diff=(c,m)=>m*Math.round((c-bustW)/2*spi/m);
+  const dHem=shaped?diff(hip+L('hipEase'),step):0, dWaist=hour?diff(L('waist')+L('waistEase'),2):0;
+  const bsR=shaped?r2e(L('bodyStraight')*rpi):0, darts=hour&&S.waistAt==='dart';
+  const hemBack=backSts+dHem, hemFront=frontSts+dHem;
+  if(hemBack<8||hemFront<8) o.warn.push('The hem is too narrow. Check your hip measurement and hip ease.');
+  const phases=[], prof=[[0,dHem]]; // prof: [row from hem, d], for the drawing and the yarn estimate
+  const addPhase=(at,from,to,end)=>{
+    const n=Math.abs(to-from)/2, avail=end-at; let iv=n?Math.floor(avail/n):0; if(iv%2) iv--;
+    if(avail<0||(n&&iv<2)){ o.noFit=true; return false; }
+    phases.push({at,n,iv,to,inc:to>from}); prof.push([at,from],[at+n*iv,to]); return true;
+  };
+  let waistR=0;
+  if(hour){
+    const hw=r2e(L('waistStraight')*rpi/2); waistR=T-r2e(L('waistDown')*rpi);
+    const ok1=addPhase(ribBr,dHem,dWaist,waistR-hw), ok2=addPhase(waistR+hw,dWaist,0,Hr-bsR);
+    if(!ok1) o.warn.push('There isn\'t enough room between the hem ribbing and the waist for this shaping. Lengthen the sweater, shorten the ribbing, or bring the hip and waist widths closer.');
+    if(!ok2) o.warn.push('There isn\'t enough room between the waist and the armholes for this shaping. Use a shallower armhole, less straight knitting, or more waist ease.');
+    if(L('waistEase')<=Math.max(bustEase,L('hipEase'))) o.info.push('The book suggests more ease at the waist than at the bust and hip.');
+    if(darts){
+      const lo=Math.min(dHem,dWaist,0), spare=(h,m)=>(h-m)/2+(lo-dHem)/2;
+      if(Math.min(spare(hemBack,r2e(hemBack/3)),spare(hemFront,r2e(hemFront/2)))<spi) o.warn.push(`The darts come within ${inCm('1','2.5')} of the sides. Use side seams instead.`);
+    }
+  } else if(shaped){
+    if(!addPhase(ribBr,dHem,0,Hr-bsR)) o.warn.push('The body is too short for this much shaping. Bring the hem and bust widths closer, or lengthen the sweater.');
+    if(!dHem) o.info.push('The hem and bust come out the same width, so the body has no shaping.');
+  }
+  prof.push([Hr,0]);
+
+  // neck
+  const afterB=backSts-2*notchSts, afterF=frontSts-2*notchSts;
+  const neckW=L('neckW'); if(neckW<6||neckW>12) o.info.push(`The book's neck widths run ${inCm('6–12','15–30.5')}.`);
+  const Nb=r2e(neckW*spi);
+  const shB=(afterB-Nb)/2;
+  if(shB<2) o.warn.push('Neck is as wide as the shoulders. Reduce neck width.');
+  const Nf=Nb+(afterF-afterB);
+  if(afterF!==afterB) o.info.push(`The front is ${afterF-afterB} sts wider than the back. The extra goes into the front neck so the shoulder seams match.`);
+  const backCenter=Nb-4;
+  if(backCenter<2) o.warn.push('Neck too narrow for the back-neck shaping.');
+  let bdR=r2e(L('backNeckD')*rpi); if(bdR<4) bdR=4;
+  const backSide=(afterB-backCenter)/2;
+  const C=r2e(Nf*0.5), D=(Nf-C)/2, E=Math.round(D*0.65);
+  const fdR=r2e(L('frontNeckD')*rpi);
+  // Neck decreases as [every how many rows, how many times]. Crew and round necks: every row, then every RS row.
+  let decs=[[1,E],[2,D-E]];
+  if(L('frontNeckD')>=5.9&&2*D<=fdR){ // scoop: every 2nd, 4th and 6th row, moved to faster rates until it fits
+    let c=Math.floor(D/3), b=Math.floor((D-c)/2), a=D-b-c;
+    while(2*a+4*b+6*c>fdR){ if(c>0&&c>=b){c--;b++;} else {b--;a++;} }
+    decs=[[2,a],[4,b],[6,c]];
+  }
+  decs=decs.filter(d=>d[1]>0);
+  const fShapeRows=decs.reduce((t,d)=>t+d[0]*d[1],0);
+  if(fShapeRows>fdR) o.warn.push(`Front neck shaping needs ${fShapeRows} rows but the neck depth only gives ${fdR}. Make the front neck deeper.`);
+  if(fdR>=Ar) o.warn.push('Front neck is deeper than the armhole.');
+  const frontSide=(afterF-C)/2;
+  const sh=shB, s1=Math.ceil(sh/2), s2=sh-s1;
+
+  // sleeve
+  const cuffW=wrist+L('wristEase');
+  if(L('wristEase')<2) o.info.push('Traditional drop shoulders have at least a few inches of wrist ease.');
+  const r4=x=>4*Math.round(x/4);
+  const cuffSts=(round&&S.round42?r4:rnd)(cuffW*spi), topSts=r2e(2*A*spi);
+  const notchRows=modified?r2e(notchIn*rpi):0;
+  const bodySts=hemBack+hemFront;
+  if(round&&S.round42===false&&bodySts%4) o.warn.push(`The body cast-on (${bodySts}) isn't a multiple of 4, so 2×2 rib won't join evenly. Add or remove 2 sts.`);
+  const incs=(topSts-cuffSts)/2;
+  if(incs<0) o.warn.push('The cuff is wider than the sleeve top. Reduce wrist ease or deepen the armhole.');
+  const Sr=r2e(sleeve*rpi), ribSr=r2e(L('ribSleeve')*rpi);
+  const topStraight=modified?Math.max(L('topStraight'),notchIn):L('topStraight');
+  const tsR=r2e(topStraight*rpi);
+  const avail=Sr-ribSr-2-tsR;
+  let iv=0;
+  if(incs>0){
+    iv=Math.floor(avail/incs); // the book leaves sleeve intervals odd if they come out odd
+    if(iv<2) o.warn.push(`The sleeve is too short for its ${incs} increase rows. Add wrist ease, make the sleeve top narrower, or lengthen the sleeve.`);
+  }
+  if(modified && L('topStraight')<notchIn) o.info.push('The straight top of the sleeve was lengthened to match the armhole notch.');
+
+  // neckband pick-up (book rule)
+  const backPk=backCenter+2*(0.75*4+(2/3)*(bdR-4+slopeRows));
+  const frontPk=C+2*(0.75*fShapeRows+(2/3)*Math.max(0,fdR-fShapeRows+slopeRows));
+  const pk=4*Math.round((backPk+frontPk)/4);
+
+  Object.assign(o,{A,Ar,bic:topSts/spi,bicEase:topSts/spi-biceps,modified,notchSts,notchIn,backSts,frontSts,afterB,afterF,
+    T,Hr,ribBr,slopeRows,Nb,Nf,backCenter,backSide,bdR,C,D,decs,fdR,
+    shaped,hour,darts,dHem,dWaist,hemBack,hemFront,phases,prof,waistR,fShapeRows,frontSide,sh,s1,s2,
+    cuffSts,topSts,incs,Sr,ribSr,tsR,avail,iv,pk,round,steek,steekSts,notchRows,bodySts,
+    total:T/rpi, H:Hr/rpi, backW:backSts/spi, frontW:frontSts/spi, cuffW:cuffSts/spi});
+  return o;
+}
+
+/* ---------- schematic ---------- */
+// CSS variables in SVG presentation attributes aren't supported everywhere; move them into style="".
+function fixVars(svg){
+  return svg.replace(/<([a-zA-Z]+)([^<>]*?)(\/?)>/g,(m,tag,attrs,close)=>{
+    const st=[]; attrs=attrs.replace(/\s(fill|stroke|font-family)="(var\([^)"]+\))"/g,(mm,k,v)=>{st.push(k+':'+v);return '';});
+    return st.length?`<${tag}${attrs} style="${st.join(';')}"${close}>`:m;
+  });
+}
+function schematic(o){
+  const k=12, pad=34, gap=50; // px per inch
+  const sl=o.slopeRows/o.rpi, bd=o.bdR/o.rpi, fd=o.fdR/o.rpi;
+  const same=o.backSts===o.frontSts;
+  const pieces=same?[{name:'Back and front',w:o.backW,sts:o.backSts,after:o.afterB,neck:o.Nb}]
+    :[{name:'Back',w:o.backW,sts:o.backSts,after:o.afterB,neck:o.Nb},{name:'Front',w:o.frontW,sts:o.frontSts,after:o.afterF,neck:o.Nf,front:true}];
+  const dx=d=>d/2/o.spi*k, ov=Math.max(0,...o.prof.map(q=>dx(q[1]))); // how far the hem or waist sticks out past the bust
+  const Lt=o.total, sleeveW=o.topSts/o.spi, sleeveL=o.Sr/o.rpi;
+  let x=pad+40, svg='', maxH=Math.max(Lt,sleeveL);
+  const cw=(4/o.spi)*k, ch=(4/o.rpi)*k;
+  const defs=`<defs><pattern id="g" width="${cw}" height="${ch}" patternUnits="userSpaceOnUse"><path d="M ${cw} 0 L 0 0 0 ${ch}" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+  <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--warn)" stroke-width="2"/></pattern>
+  <marker id="t" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0 L5 10" stroke="var(--ink)" stroke-width="1.6"/></marker></defs>`;
+  const txt=(x,y,s,anchor='middle',cls='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="var(--sans)" fill="var(--ink)" ${cls||'font-size="15"'}>${s}</text>`;
+  const dimH=(x1,x2,y,l1,l2,above)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--ink)" stroke-width="1" marker-start="url(#t)" marker-end="url(#t)"/>`+txt((x1+x2)/2,above?y-25:y-7,l1)+(l2?`<text x="${(x1+x2)/2}" y="${above?y-8:y+18}" text-anchor="middle" font-family="var(--sans)" font-size="14" fill="var(--muted)">${l2}</text>`:'');
+  const dimV=(x,y1,y2,l1,l2)=>{const cy=(y1+y2)/2;return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--ink)" stroke-width="1" marker-start="url(#t)" marker-end="url(#t)"/>`+
+    `<text transform="translate(${x-7},${cy}) rotate(-90)" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink)">${l1}</text>`+
+    (l2?`<text transform="translate(${x+17},${cy}) rotate(-90)" text-anchor="middle" font-family="var(--sans)" font-size="14" fill="var(--muted)">${l2}</text>`:'');};
+  const top=62;
+  pieces.forEach(p=>{
+    const W=p.w*k, n=o.notchIn*k, shW=((p.after-p.neck)/2/o.spi)*k, slp=sl*k, Ay=(sl+o.A)*k;
+    const xl=n+shW, xr=W-n-shW, mid=W/2;
+    const neckPath=(d)=>`C ${xl} ${d*0.8} ${xl+(xr-xl)*0.18} ${d} ${mid} ${d} C ${xr-(xr-xl)*0.18} ${d} ${xr} ${d*0.8} ${xr} 0`;
+    const nd=(p.front?fd:bd)*k;
+    const yR=r=>(Lt-r/o.rpi)*k, h=dx(o.dHem);
+    const left=o.prof.map(([r,v],i)=>`${i?'L':'M'} ${-dx(v)} ${yR(r)}`).join(' '), right=o.prof.slice().reverse().map(([r,v])=>`L ${W+dx(v)} ${yR(r)}`).join(' ');
+    const d=`${left} L 0 ${Ay} L ${n} ${Ay} L ${n} ${slp} L ${xl} 0 ${neckPath(nd)} L ${W-n} ${slp} L ${W-n} ${Ay} L ${W} ${Ay} ${right} Z`;
+    svg+=`<g transform="translate(${x+ov},${top})"><path d="${d}" fill="var(--wool)"/><path d="${d}" fill="url(#g)" stroke="var(--accent)" stroke-width="2"/>`;
+    if(same) svg+=`<path d="M ${xl} 0 ${neckPath(fd*k)}" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+    const ry=(Lt-o.ribBr/o.rpi)*k; svg+=`<line x1="${-h}" y1="${ry}" x2="${W+h}" y2="${ry}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 3"/>`;
+    const wy=yR(o.waistR);
+    svg+=txt(W/2,o.hour?(wy+18+ry)/2+6:o.shaped?(Ay+42+ry)/2+6:(Ay+Lt*k)/2-10,p.name,'middle','font-weight="700" font-size="17"');
+    svg+=dimH(xl,xr,-10,fmt((xr-xl)/k),plural(p.neck,'st')+' neck',true);
+    const hs=p.sts+o.dHem;
+    svg+=dimH(-h,W+h,Lt*k+27,fmt(hs/o.spi),o.round?`${hs} of ${o.bodySts} sts in the round`:hs+' sts cast on');
+    if(o.shaped) svg+=dimH(0,W,Ay+24,fmt(p.w),p.sts+' sts');
+    if(o.hour) svg+=dimH(-dx(o.dWaist),W+dx(o.dWaist),wy,fmt((p.sts+o.dWaist)/o.spi),(p.sts+o.dWaist)+' sts');
+    if(o.steek){ const sw=Math.max(4,(o.steekSts/2/o.spi)*k);
+      svg+=`<rect x="${n-sw}" y="${slp}" width="${sw}" height="${Ay-slp}" fill="url(#h)"/><rect x="${W-n}" y="${slp}" width="${sw}" height="${Ay-slp}" fill="url(#h)"/>`;
+      const nw=Math.max(4,(o.steekSts/o.spi)*k); svg+=`<rect x="${mid-nw/2}" y="0" width="${nw}" height="${nd}" fill="url(#h)"/>`; }
+    if(o.modified) svg+=dimH(n,W-n,o.shaped?Ay-30:Ay+26,fmt((W-2*n)/k),p.after+' sts');
+    svg+=`</g>`;
+    if(p===pieces[0]){
+      svg+=`<g transform="translate(${x-32},${top})">`+dimV(0,(sl)*k,Ay,fmt(o.A),o.Ar+' rows')+dimV(0,Ay,Lt*k,fmt(o.H),o.Hr+' rows')+`</g>`;
+    }
+    x+=W+2*ov+gap;
+  });
+  // sleeve
+  const Tw=sleeveW*k, Cw=o.cuffW*k, Ls=sleeveL*k, ts=o.tsR/o.rpi*k, rb=o.ribSr/o.rpi*k, off=(Tw-Cw)/2;
+  const sx=x+20;
+  const sd=`M 0 0 L ${Tw} 0 L ${Tw} ${ts} L ${Tw-off} ${Ls-rb} L ${Tw-off} ${Ls} L ${off} ${Ls} L ${off} ${Ls-rb} L 0 ${ts} Z`;
+  svg+=`<g transform="translate(${sx},${top})"><path d="${sd}" fill="var(--wool)"/><path d="${sd}" fill="url(#g)" stroke="var(--accent)" stroke-width="2"/>`+
+    txt(Tw/2,Ls*0.45,'Sleeve','middle','font-weight="700" font-size="17"')+
+    (o.round?`<text x="${Tw/2}" y="${Ls*0.45+20}" text-anchor="middle" font-family="var(--sans)" font-size="14" fill="var(--muted)">${S.roundSleeve==='topdown'?'top down':'bottom up'}</text>`:'')+
+    dimH(0,Tw,-10,fmt(sleeveW),o.topSts+' sts',true)+dimH(off,Tw-off,Ls+27,fmt(o.cuffW),o.cuffSts+' sts')+
+    `<g transform="translate(${Tw+30},0)">${dimV(0,0,Ls,fmt(sleeveL),o.Sr+' rows')}</g></g>`;
+  const vw=sx+Tw+56, vh=top+maxH*k+56;
+  return fixVars(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Schematic of back, front and sleeve with measurements">${defs}${svg}</svg>`);
+}
+
+/* ---------- written pattern ---------- */
+const flatRib=()=>S.round42?`Row 1 (RS): K2, *p2, k2; rep from * to end. Row 2: P2, *k2, p2; rep from * to end. Repeat these 2 rows`:`Work 2×2 rib`;
+const roundRib=()=>`Work *k2, p2; rep from * around`;
+const rows=n=>plural(n,'row'), rnds=n=>plural(n,'round');
+function decPhrase(o,unit){ // front neck decreases
+  const rate=n=>n===1?`every ${unit}`:n===2?(unit==='row'?'every RS row':'every other round'):`every ${n}th ${unit}`;
+  const d=o.decs.map(([n,t])=>`${rate(n)} ${plural(t,'time')}`);
+  return d.join(', then ');
+}
+function shoulderBO(o){ return S.shoulderShape?`<h4>Shape shoulders</h4><p>BO ${o.s1} sts at each armhole edge once, then BO ${o.s2} sts once.</p>`:`<p>BO all sts.</p>`; }
+// Flat upper body, from just after the armhole point. Used by flat pieces and by "divide at armholes".
+function flatUpper(o,isFront,frontSameAsBack){
+  const meas=o.modified?'armholes measure':'piece measures', fw=o.modified?'':' above the markers';
+  let h='';
+  if(!isFront){
+    const st=o.Ar-o.bdR;
+    h+=`<p>Work even until ${meas} ${fmt(st/o.rpi)}${fw} (${rows(st)}), ending with a WS row.</p>`;
+    h+=`<h4>Shape neck</h4><p>Next row (RS): K${o.backSide}, join a second ball of yarn, BO center ${o.backCenter} sts, knit to end. Working both sides at the same time, decrease 1 st at each neck edge every RS row twice. ${o.sh} sts remain each shoulder.</p>`;
+  } else {
+    const st=o.Ar-o.fdR;
+    h+=`<p>Work${frontSameAsBack?' as for Back':' even'} until ${meas} ${fmt(st/o.rpi)}${fw} (${rows(st)}), ending with a WS row. ${o.afterF} sts.</p>`;
+    h+=`<h4>Shape neck</h4><p>Next row (RS): K${o.frontSide}, join a second ball of yarn, BO center ${o.C} sts, knit to end. Working both sides at the same time, decrease 1 st at each neck edge ${decPhrase(o,'row')}. ${o.sh} sts remain each shoulder.</p>`;
+  }
+  h+=`<p>Work even until ${meas} ${fmt(o.A)}${fw} (${rows(o.Ar)}), ending with a WS row.</p>`+shoulderBO(o);
+  return h;
+}
+// Body shaping, from the end of the hem ribbing up to the armhole.
+function bodyShaping(o,round,base,isFront){ // base: bust stitches of this piece (flat) or of the whole body (round)
+  const u=round?'round':'row', cnt=n=>plural(n,u), pcs=round?2:1; let h='';
+  const live=o.phases.filter(p=>p.n);
+  if(o.noFit) return `<p><strong>The body shaping doesn't fit these measurements, so it isn't written out.</strong> Fix the warnings above the pattern before you cast on.</p>`;
+  if(!live.length) return '';
+  if(o.darts){
+    const m=(t,f)=>{const mid=r2e(t*f), side=(t-mid)/2; return `K${side}, pm, K${mid}, pm, K${side}`;};
+    h+=round?`<p>Next round: ${m(o.hemBack,1/3)} across the back, then ${m(o.hemFront,1/2)} across the front. These 4 dart markers are separate from the side markers.</p>`
+      :`<p>On the first row, place dart markers: ${m(base+o.dHem,isFront?1/2:1/3)}.</p>`;
+  }
+  const action=inc=>{
+    if(o.darts) return inc?`knit to dart marker, M1R, sm, knit to next dart marker, sm, M1L, knit to ${round?'side marker':'end'}`:`knit to 2 sts before dart marker, ssk, sm, knit to next dart marker, sm, k2tog, knit to ${round?'side marker':'end'}`;
+    const e=round?'side marker':'end';
+    return inc?`K1, M1R, knit to 1 st before ${e}, M1L, k1`:`K1, ssk, knit to 3 sts before ${e}, k2tog, k1`;
+  };
+  o.phases.forEach((p,i)=>{
+    if(!p.n) return;
+    const name=p.inc?'Increase':'Decrease', a=action(p.inc);
+    if(i) h+=`<p>Work even until piece measures ${fmt(p.at/o.rpi)} (${cnt(p.at)}) from the beginning${round?'':', ending with a WS row'}.</p>`;
+    h+=`<h4>${o.hour?(i?'Shape waist to bust':'Shape hem to waist'):'Shape body'}</h4><p>${name} ${u}${round?'':' (RS)'}: ${round?`*${a}, sm; rep from * once more`:a}. ${2*pcs} sts ${p.inc?'increased':'decreased'}.</p>`;
+    h+=`<p>${p.n===1?`Work the ${name.toLowerCase()} ${u} once.`:`Work the ${name.toLowerCase()} ${u} every ${p.iv} ${u}s ${p.n} times in total, starting with the next ${round?'round':'RS row'}.`} ${base+p.to*pcs} sts.</p>`;
+  });
+  return h;
+}
+function flatPiece(o,name,sts,after,isFront){
+  let h=`<h3>${name}</h3><p>CO ${sts+o.dHem} sts. ${flatRib()} until piece measures ${fmt(o.ribBr/o.rpi)} (${rows(o.ribBr)}), ending with a WS row.</p>`;
+  const bs=bodyShaping(o,false,sts,isFront);
+  h+=(bs?`<p>Change to St st.</p>${bs}<p>Work`:`<p>Change to St st; work`)+` even until piece measures ${fmt(o.H)} (${rows(o.Hr)}) from the beginning, ending with a WS row.</p>`;
+  h+=o.modified?`<h4>Shape armholes</h4><p>BO ${o.notchSts} sts at the beginning of the next 2 rows. ${after} sts remain.</p>`
+    :`<p>Place a removable marker at each edge to mark the armhole. The sleeve top is sewn between this marker and the shoulder.</p>`;
+  return h+flatUpper(o,isFront,false);
+}
+function roundBody(o){
+  let h=`<h3>Body (in the round)</h3><p>CO ${o.bodySts} sts. Join to work in the round, taking care not to twist; pm for beginning of round at the left side. Next round: knit ${o.hemBack} (back), pm for the right side, knit ${o.hemFront} (front).</p>`;
+  h+=`<p>${roundRib()} until piece measures ${fmt(o.ribBr/o.rpi)} (${rnds(o.ribBr)}).</p>`;
+  const shp=bodyShaping(o,true,o.backSts+o.frontSts);
+  h+=(shp?`<p>Change to St st.</p>${shp}<p>Work`:`<p>Change to St st; work`)+` even until piece measures ${fmt(o.H)} (${rnds(o.Hr)}) from the beginning.</p>`;
+  const n=o.notchSts;
+  if(!o.steek){
+    h+=o.modified?`<h4>Divide for armholes</h4><p>BO ${n} sts at each side of each side marker (${2*n} sts per side), removing the markers. ${o.afterB} back sts and ${o.afterF} front sts remain. Put the front sts on hold; the back and front are now worked separately, back and forth.</p>`
+      :`<h4>Divide for armholes</h4><p>Divide at the side markers. Put the ${o.frontSts} front sts on hold; the back and front are now worked separately, back and forth. Place a removable marker at each edge of both pieces to mark the armhole.</p>`;
+    h+=`<h4>Back</h4><p>Begin with a WS row.</p>`+flatUpper(o,false,false);
+    h+=`<h4>Front</h4><p>Return the front sts to the needle; rejoin yarn ready to work a WS row.</p>`+flatUpper(o,true,false);
+    return h;
+  }
+  const k=o.steekSts, meas='armholes measure';
+  h+=`<h4>Armhole steeks</h4><p>Next round: at each side marker, ${o.modified?`BO ${n} sts on each side of the marker, then `:''}CO ${k} steek sts with a backward-loop cast-on, with a marker on each side of the steek. ${o.afterB} back sts and ${o.afterF} front sts, plus steeks. Steek sts are knit every round and aren't counted in the stitch counts below.</p>`;
+  const fs=o.Ar-o.fdR, bs=o.Ar-o.bdR;
+  h+=`<p>Work even until ${meas} ${fmt(fs/o.rpi)} (${rnds(fs)}).</p>`;
+  h+=`<h4>Front neck</h4><p>Next round: knit to the center ${o.C} front sts, BO them, CO ${k} neck steek sts with a marker on each side, knit to end. Decrease 1 st on each side of the neck steek ${decPhrase(o,'round')}.</p>`;
+  h+=`<h4>Back neck</h4><p>At the same time, when armholes measure ${fmt(bs/o.rpi)} (${rnds(bs)}): knit to the center ${o.backCenter} back sts, BO them, CO ${k} steek sts with a marker on each side, knit to end. Decrease 1 st on each side of the back-neck steek every other round twice.</p>`;
+  h+=`<p>${o.sh} sts remain on each shoulder, front and back. Work even until armholes measure ${fmt(o.A)} (${rnds(o.Ar)}). BO all steek sts. Join front and back shoulders with a three-needle bind-off.</p>`;
+  return h;
+}
+function sleeveFlat(o){
+  let h=`<h3>Sleeves (make 2)</h3><p>CO ${o.cuffSts} sts. ${flatRib()} until piece measures ${fmt(o.ribSr/o.rpi)} (${rows(o.ribSr)}), ending with a WS row.</p><p>Change to St st; work 2 rows even.</p>`;
+  if(o.incs>0) h+=`<h4>Shape sleeve</h4><p>Beginning on the next RS row, increase 1 st each side every ${o.iv} rows ${plural(o.incs,'time')}. ${o.topSts} sts.${o.iv%2&&o.incs>1?' Some of these increases fall on WS rows; the table at the end shows how to work them.':''}</p>`;
+  h+=`<p>Work even until piece measures ${fmt(o.Sr/o.rpi)} (${rows(o.Sr)}) from the beginning, ending with a WS row. BO all sts.</p>`;
+  if(o.modified) h+=`<p class="meta">The top ${fmt(o.notchRows/o.rpi)} of each side edge is sewn to the armhole bind-off.</p>`;
+  return h;
+}
+function sleeveRoundUp(o){
+  let h=`<h3>Sleeves (make 2, bottom up in the round)</h3><p>CO ${o.cuffSts} sts. Join to work in the round; pm for beginning of round (underarm). ${roundRib()} until piece measures ${fmt(o.ribSr/o.rpi)} (${rnds(o.ribSr)}).</p><p>Change to St st; work 2 rounds even.</p>`;
+  if(o.incs>0) h+=`<h4>Shape sleeve</h4><p>Increase round: K1, M1L, knit to last st, M1R, k1. Work an increase round every ${o.iv} rounds ${plural(o.incs,'time')}. ${o.topSts} sts.</p>`;
+  if(o.modified){
+    const st=o.Sr-o.notchRows;
+    h+=`<p>Work even until piece measures ${fmt(st/o.rpi)} (${rnds(st)}) from the beginning. Turn at the marker and work the last ${rows(o.notchRows)} back and forth in St st, so the top ${fmt(o.notchRows/o.rpi)} has two side edges to sew to the armhole bind-off. BO all sts.</p>`;
+  } else h+=`<p>Work even until piece measures ${fmt(o.Sr/o.rpi)} (${rnds(o.Sr)}) from the beginning. BO all sts.</p>`;
+  return h;
+}
+function ratioTxt(a,b){ // a sts for b rows, smallest fraction denominators up to 8
+  let best=[1,1],err=1e9; for(let d=1;d<=8;d++){ const n=Math.round(a/b*d); if(n<1) continue; const e=Math.abs(n/d-a/b); if(e<err-1e-9){err=e;best=[n,d];} }
+  return `about ${plural(best[0],'st')} for every ${rows(best[1])}`;
+}
+function sleeveTopDown(o){
+  let h=`<h3>Sleeves (make 2, picked up and worked top down)</h3>`;
+  if(o.modified){
+    h+=`<p>With RS facing, pick up and knit ${o.topSts} sts along the straight edge of the armhole, from one notch to the other (${o.Ar*2} rows: ${ratioTxt(o.topSts,o.Ar*2)}). Work back and forth in St st for ${rows(o.notchRows)}, beginning with a WS row. Join to work in the round; pm for beginning of round (underarm). The side edges of the flat section are sewn to the armhole bind-off later.</p>`;
+  } else {
+    h+=`<p>With RS facing and beginning at the underarm, pick up and knit ${o.topSts} sts evenly around the armhole (${o.Ar*2} rows: ${ratioTxt(o.topSts,o.Ar*2)}). Join to work in the round; pm for beginning of round.</p>`;
+  }
+  const straight=o.tsR-o.notchRows;
+  if(straight>0) h+=`<p>Work ${rnds(straight)} even in St st.</p>`;
+  if(o.incs>0) h+=`<h4>Shape sleeve</h4><p>Decrease round: K1, k2tog, knit to last 3 sts, ssk, k1. Work a decrease round every ${o.iv} rounds ${plural(o.incs,'time')}. ${o.cuffSts} sts.</p>`;
+  const toCuff=o.Sr-o.ribSr;
+  h+=`<p>Work even until sleeve measures ${fmt(toCuff/o.rpi)} (${plural(toCuff,'row')} including any worked flat) from the pick-up.</p><p>${roundRib()} for ${fmt(o.ribSr/o.rpi)} (${rnds(o.ribSr)}). BO all sts in pattern.</p>`;
+  return h;
+}
+function pattern(o){
+  const y=YARNS[S.yarn];
+  const how=!o.round?'Worked flat from the bottom up, then seamed.'
+    :`Body worked in the round from the bottom up, then ${o.steek?'steeked':'divided at the armholes and worked flat'}. Sleeves ${S.roundSleeve==='topdown'?'picked up and worked top down':'worked bottom up in the round and sewn in'}.`;
+  let h=`<p>${how}</p><p class="meta">Finished bust ${fmt(o.backW+o.frontW)}, length ${fmt(o.total)}. Gauge ${gaugeTxt(o)} per ${per()} in St st.${y.book?` The book uses a ${y.bookNeedle} needle for this weight.`:''}</p>`;
+  if(!o.round){
+    h+=flatPiece(o,'Back',o.backSts,o.afterB,false);
+    if(o.backSts===o.frontSts&&!o.darts) h+=`<h3>Front</h3>`+flatUpper(o,true,true);
+    else h+=flatPiece(o,'Front',o.frontSts,o.afterF,true);
+    h+=sleeveFlat(o);
+  } else {
+    h+=roundBody(o);
+    if(S.roundSleeve==='bottomup') h+=sleeveRoundUp(o);
+  }
+  // finishing
+  h+=`<h3>Finishing</h3><p>Block.`;
+  if(o.steek) h+=` Reinforce each steek (by machine, crochet or hand) and cut down its center. The neck steeks become the neck opening; the armhole steeks become the armholes.`;
+  if(!o.steek) h+=` Sew shoulder seams.`;
+  h+=`</p>`;
+  if(o.round&&S.roundSleeve==='topdown'){
+    h+=sleeveTopDown(o);
+    if(o.modified||o.steek) h+=`<p>${o.modified?'Sew the side edges of the flat section at the top of each sleeve to the armhole bind-off. ':''}${o.steek?'Trim the steek edges and tack them down on the inside.':''}</p>`;
+  } else {
+    const sewIn=o.modified?`Sew in sleeves: sew the BO edge at the top of each sleeve to the straight edge of the armhole, and the upper side edges of the sleeve to the BO edges of the armhole.`
+      :`Fold each sleeve in half, match the fold to the shoulder seam, and sew the sleeve's BO edge to the ${o.steek?'cut armhole edge':'body between the armhole markers'}.`;
+    h+=`<p>${sewIn} ${o.round?'':'Sew side and sleeve seams.'}${o.steek?' Trim the steek edges and tack them down on the inside.':''}</p>`;
+  }
+  h+=`<h4>Neckband</h4><p>With RS facing, using a circular needle and beginning at the right shoulder, pick up and knit approximately 1 st in each BO st, 2 sts for every 3 rows along vertical edges, and 3 sts for every 4 rows along diagonal edges: about ${o.pk} sts, ending with a multiple of 4. Join to work in the round; pm for beginning of round. Work 2×2 rib in the round for ${fmt(parseFloat(S.ribNeck)*(S.unit==='cm'?1/2.54:1))}. BO all sts in pattern.</p>`;
+  h+=`<h3>Shaping on flat pieces</h3><div class="tablewrap"><table class="t"><thead><tr><th>Edge slants</th><th>RS row</th><th>WS row</th></tr></thead><tbody>
+<tr><td>Left, decrease</td><td>K2, ssk</td><td>P2, p2tog</td></tr>
+<tr><td>Right, decrease</td><td>Knit to last 4, k2tog, k2</td><td>Purl to last 4, ssp, p2</td></tr>
+<tr><td>Right, increase</td><td>K1, M1R</td><td>Purl to last st, M1PR, p1</td></tr>
+<tr><td>Left, increase</td><td>Knit to last st, M1L, k1</td><td>P1, M1PL</td></tr></tbody></table></div>`;
+  return h;
+}
+
+/* ---------- yarn ---------- */
+function yarnOut(o){
+  const f=S.unit==='cm'?1/2.54:1;
+  let extra=0; // stitches x rows that the shaped body adds to, or takes from, each piece
+  o.prof.forEach(([r,v],i)=>{ if(i){ const [r0,v0]=o.prof[i-1]; extra+=(v+v0)/2*(r-r0); } });
+  const area=(o.backW+o.frontW)*o.total+2*extra/o.spi/o.rpi+2*((o.cuffSts+o.topSts)/2/o.spi)*(o.Sr/o.rpi); // sq in
+  const buf=1+(parseFloat(S.buffer)||0)/100;
+  const sw=parseFloat(S.swW)*f, shh=parseFloat(S.swH)*f, sg=parseFloat(S.swG), bg=parseFloat(S.ballG);
+  const blRaw=parseFloat(S.ballLen); const blYd=isFinite(blRaw)?(S.unit==='cm'?blRaw/0.9144:blRaw):NaN;
+  const areaTxt=S.unit==='cm'?Math.round(area*6.4516).toLocaleString()+' cm²':Math.round(area).toLocaleString()+' sq in';
+  let h='';
+  if(sw>0&&shh>0&&sg>0){
+    const grams=area/(sw*shh)*sg*buf;
+    h+=`<p class="big">${Math.round(grams)} g</p>`;
+    if(bg>0) h+=`<p>${Math.ceil(grams/bg)} balls of ${bg} g${isFinite(blYd)?`, about ${fmtLen(grams/bg*blYd)}`:''}, including your ${S.buffer||0}% extra.</p>`;
+  } else {
+    const lo=area*0.73, hi=area*1.03;
+    h+=`<p class="big">${fmtLen(lo)} to ${fmtLen(hi)}</p><p>Rough guess, based on the book's three pullovers. A weighed swatch is more reliable.</p>`;
+    if(isFinite(blYd)&&blYd>0) h+=`<p>${Math.ceil(lo/blYd)} to ${Math.ceil(hi/blYd)} balls at ${S.ballLen} ${S.unit==='cm'?'m':'yd'} each (no extra added).</p>`;
+  }
+  h+=`<p class="caption">Fabric area is about ${areaTxt}, ignoring the neck and notches.</p>`;
+  return h;
+}
+
+/* ---------- stitch pattern ---------- */
+function stitchOut(o){
+  const x=parseInt(S.patMult), y=parseInt(S.patPlus)||0;
+  if(!(x>0)) return '';
+  const rows=[['Back, cast on',o.hemBack],['Front, cast on',o.hemFront],...(o.hour?[['Back, waist',o.backSts+o.dWaist],['Front, waist',o.frontSts+o.dWaist]]:[]),...(o.shaped?[['Back, bust',o.backSts],['Front, bust',o.frontSts]]:[]),['Sleeve cuff',o.cuffSts],['Sleeve top',o.topSts]];
+  if(o.modified) rows.splice(rows.length-2,0,['Back, after notch',o.afterB],['Front, after notch',o.afterF]);
+  let h='<div class="tablewrap"><table class="t"><thead><tr><th>Piece</th><th>Sts</th><th>Repeats</th><th>Edge sts, each side</th></tr></thead><tbody>';
+  rows.forEach(([n,s])=>{
+    let rep=Math.floor(s/x), left=s-rep*x-y;
+    if(left<0){ rep--; left+=x; }
+    const a=Math.floor(left/2), b=left-a;
+    h+=`<tr><td>${n}</td><td>${s}</td><td>${rep}</td><td>${a===b?a:a+' and '+b}</td></tr>`;
+  });
+  h+='</tbody></table></div><p class="caption">Work the edge stitches in a plain stitch. If there are many, try a partial repeat at the sides.</p>';
+  return h;
+}
+
+/* ---------- notes tab ---------- */
+function notesHTML(){
+  const y=YARNS[S.yarn];
+  return `<p>The book is <cite>Amy Herzog's Ultimate Sweater Book</cite> (2018). Its rules are summarised here in our own words. It explains the reasoning and covers many more designs, so it's worth having alongside this calculator.</p>
+<h3>From the book</h3>
+<ul>
+<li>Armhole depth is half the garment's biceps. A roomy sleeve starts from a set-in armhole plus 1–2 in; a slim one starts from the biceps plus 1–4 in.</li>
+<li>A slim sleeve needs a wider body, so the seam sits out on the arm.</li>
+<li>Bust ease is 4–8 in. With a wider front, back = (upper torso + ease) ÷ 2, and the front is the rest.</li>
+<li>A straight body is sized from the larger of bust and hip.</li>
+<li>Body shaping is spread over the rows between the hem ribbing and a short straight section below the armholes, rounded down to an even interval. An hourglass body does this twice: hem to waist, then waist to bust.</li>
+<li>Waist darts sit so a third of the back stitches, or half of the front stitches, fall between the markers, at least 1 in from the sides.</li>
+<li>Sleeve increases are rounded down to a whole interval, even or odd, so some may fall on WS rows.</li>
+<li>Half the front neck is bound off at the centre. Crew and round necks then decrease every row and every RS row. Scoops, about 6 in or deeper, decrease every 2nd, 4th and 6th row.</li>
+<li>Ribbing, notch, shoulder bind-off, neckband and default neck depths follow the basic drop-shoulder pullover.</li>
+<li>Fabric check for ${yarnName()}: ${y.poke}${y.extra?' '+y.extra:''}</li>
+<li>Knit superwash wool, alpaca and yarns high in rayon or bamboo more firmly, so they don't sag. Cotton is heavy and doesn't stretch; a blend or a chainette yarn is easier to wear.</li>
+</ul>
+<h3>Not from the book</h3>
+<ul>
+<li>How the neck decreases are divided between the rates: about two-thirds every row for crew and round necks, and roughly equal thirds for scoops. The back neck shaping comes from the basic pullover's proportions.</li>
+<li>The straight section at the waist, and where dart increases go. The book gives neither.</li>
+<li>Hem and waist changes are split equally between the front and back, and extra width for a larger hip is too.</li>
+<li>All in-the-round instructions. The book mentions the method but gives no math, so the flat stitch and row counts are reused. Dividing at the armholes and the steek width are additions.</li>
+<li>Extra width in a wider front goes into the front neck.</li>
+<li>Cast-ons are rounded to 4n+2 for 2×2 rib. The book's pullover does this; its worked example doesn't.</li>
+<li>Typical gauges for fingering, DK and bulky come from Craft Yarn Council ranges. Their row counts are guesses.</li>
+<li>Yarn amounts without a swatch assume 0.73–1.03 yd per square inch, worked out from the book's three pullovers. Those include rounding up to whole balls, and the worsted figure is per strand of a two-strand fabric.</li>
+</ul>
+<h3>Book errors corrected</h3>
+<ul>
+<li>The worked example says 5 rows and 7 stitches to 1 in. Its numbers only work as 5 stitches and 7 rows.</li>
+<li>A 10 in armhole is labelled 15.5 cm. It should be about 25.5 cm.</li>
+</ul>
+<h3>Not included yet</h3>
+<p>V, boat and square necks, bust darts, belled sleeves, and the book's three other slim-sleeve designs.</p>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  // controls
+  $$('[data-key]').forEach(el=>{
+    const k=el.dataset.key;
+    if(el.classList.contains('seg')) $$(`.seg[data-key="${k}"] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.val===S[k]));
+    else if(el.type==='checkbox') el.checked=!!S[k];
+    else if(document.activeElement!==el) el.value=S[k]??'';
+  });
+  $$('.u').forEach(u=>{ if(u.hasAttribute('data-yd')) u.textContent=S.unit==='cm'?'m':'yd'; else if(!['g','%','sts'].includes(u.textContent)) u.textContent=S.unit; });
+  $$('[data-show]').forEach(el=>{ const ok=el.dataset.show.split('&').every(c=>{const [k,v]=c.split('=');return v.split('|').includes(S[k]);}); el.classList.toggle('hidden',!ok); });
+  const y=YARNS[S.yarn];
+  $('#yarninfo').textContent=`Usually ${y.range[0]}–${y.range[1]} sts per ${per()}, ${y.needle} needles`;
+  $$('[data-in]').forEach(el=>{ el.textContent=el.dataset[S.unit]; });
+  // One-line summaries shown while a section is closed.
+  const v=k=>S[k]===''?'–':`${S[k]} ${S.unit}`;
+  $('#nowMake').textContent=(S.method==='flat'?'Flat':'In the round, '+(S.roundUpper==='steek'?'steeked':'divided at the armholes'))+(S.construction==='modified'?', notched armholes':', straight armholes');
+  $('#nowFit').textContent=`${S.shape==='straight'?'Straight':S.shape==='sloped'?'A-line or tapered':'Hourglass'} body, ${v('bustEase')} bust ease, ${S.sleeveStart==='armhole'?'roomy':'slim'} sleeves`;
+  $('#nowTrim').textContent=`${v('ribBody')} hem, ${v('ribSleeve')} cuffs, ${v('ribNeck')} neckband`;
+
+  const o=compute();
+  const wl=$('#warnings'); wl.innerHTML='';
+  if(o.missing.length){
+    const msg=`<div class="empty">Still needed for your pattern:<ul>${o.missing.map(m=>`<li><button type="button" class="link" data-go="${m.k}">${m.label}</button></li>`).join('')}</ul></div>`;
+    $('#schem').innerHTML=msg; $('#pattern').innerHTML=msg; $('#yarnOut').innerHTML=''; $('#stitchOut').innerHTML='';
+  } else {
+    o.warn.forEach(w=>wl.insertAdjacentHTML('beforeend',`<li>${w}</li>`));
+    const sum=[...(o.round?[['Body cast-on',o.bodySts+' sts']]:[]),['Finished bust',fmt(o.backW+o.frontW)],...(o.hour?[['Finished waist',fmt(o.backW+o.frontW+2*o.dWaist/o.spi)]]:[]),...(o.shaped?[['Finished hem',fmt(o.bodySts/o.spi)]]:[]),...o.phases.filter(p=>p.n).map((p,i)=>[o.hour?(p.at===o.ribBr?'Hem to waist':'Waist to bust'):'Body shaping',`${plural(p.n,p.inc?'increase':'decrease')}, every ${p.iv} rows`]),['Sleeve top',fmt(o.bic)+(isFinite(o.bicEase)?` (${fmt(o.bicEase)} ease)`:'')],['Sleeve increases',o.incs>0?`${o.incs}, every ${o.iv} rows`:'none'],[`Gauge per ${per()}`,gaugeTxt(o)]];
+    $('#schem').innerHTML=`<div class="schem-wrap">${schematic(o)}</div><p class="caption">Each square is 4 sts × 4 rows.${o.backSts===o.frontSts?' Dashed curve: front neck.':''}${o.steek?' Hatching: steeks.':''}</p>`+
+      `<div class="summary">${sum.map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}</div>`+
+      (o.info.length?`<ul class="asides">${o.info.map(w=>`<li>${w}</li>`).join('')}</ul>`:'');
+    $('#pattern').innerHTML=pattern(o);
+    $('#yarnOut').innerHTML=yarnOut(o);
+    $('#stitchOut').innerHTML=stitchOut(o);
+  }
+  $('#notes').innerHTML=notesHTML();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{
+  const el=e.target, k=el.dataset&&el.dataset.key; if(!k) return;
+  S[k]=el.type==='checkbox'?el.checked:el.value; save(); render();
+});
+document.addEventListener('change',e=>{
+  const el=e.target, k=el.dataset&&el.dataset.key; if(!k) return;
+  S[k]=el.type==='checkbox'?el.checked:el.value; save(); render();
+});
+$$('.seg').forEach(seg=>seg.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const k=seg.dataset.key, v=b.dataset.val;
+  if(k==='unit'&&v!==S.unit) convertUnits(v);
+  S[k]=v; save(); render();
+}));
+function convertUnits(to){
+  const fac=to==='cm'?2.54:1/2.54;
+  $$('[data-len="1"]').forEach(el=>{
+    const k=el.dataset.key, x=parseFloat(S[k]); if(!isFinite(x)) return;
+    let v=x*fac;
+    S[k]=Math.round(v*100)/100;
+  });
+  // No count typed yet: go back to a round 4 in or 10 cm instead of 10.16 cm.
+  if(!S.gSts) S.gStsOver=to==='cm'?10:4;
+  if(!S.gRows) S.gRowsOver=to==='cm'?10:4;
+  const bl=parseFloat(S.ballLen); if(isFinite(bl)) S.ballLen=Math.round(to==='cm'?bl*0.9144:bl/0.9144);
+}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  $$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('.panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab));
+}));
+$('#fillGauge').addEventListener('click',()=>{
+  const y=YARNS[S.yarn], g=y.book||y.start;
+  S.gSts=g[0]; S.gRows=g[1]; S.gStsOver=S.unit==='cm'?10:4; S.gRowsOver=S.unit==='cm'?10:4; save(); render();
+});
+$('#loadExample').addEventListener('click',()=>{
+  S=Object.assign({},DEFAULTS,EXAMPLE); save(); render();
+});
+// Clicking a missing item jumps to its field.
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]'); if(!b) return;
+  const el=$(`input[data-key="${b.dataset.go}"]`), sec=el.closest('details'); if(sec) sec.open=true;
+  el.focus();
+});
+$('#reset').addEventListener('click',()=>{ S=Object.assign({},DEFAULTS); save(); render(); });
+
+
+/* ---------- download ---------- */
+let DL=null;
+// Used when the page is opened as an ordinary file or website, where claude.ai's download feature doesn't exist.
+const browserDL={save({filename,data}){
+  const url=URL.createObjectURL(new Blob([data],{type:'text/html'}));
+  const a=document.createElement('a'); a.href=url; a.download=filename; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}};
+function inputsTable(){
+  const rowsOut=[];
+  $$('#inputs .row, #inputs .segrow, #inputs .check, #inputs .gauge').forEach(el=>{
+    if(el.closest('.hidden')) return;
+    if(el.classList.contains('gauge')){ const v=$$('.gauge input').map(i=>i.value); rowsOut.push(['Gauge',`${v[0]} sts over ${v[1]} ${S.unit}, ${v[2]} rows over ${v[3]} ${S.unit}`]); return; }
+    if(el.classList.contains('segrow')){ const b=el.querySelector('button[aria-pressed="true"]'); rowsOut.push([el.querySelector('span').textContent,b?b.textContent:'']); return; }
+    if(el.classList.contains('check')){ const i=el.querySelector('input'); rowsOut.push([el.textContent.trim(),i.checked?'Yes':'No']); return; }
+    const lab=el.querySelector('label'), inp=el.querySelector('input,select'); if(!lab||!inp) return;
+    const val=inp.tagName==='SELECT'?inp.options[inp.selectedIndex].text:inp.value; if(val==='') return;
+    const u=el.querySelector('.u'); rowsOut.push([lab.textContent,val+(u&&inp.tagName!=='SELECT'?' '+u.textContent:'')]);
+  });
+  return `<table class="t">${rowsOut.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+}
+function buildDoc(o){
+  const wl=$('#warnings').innerHTML, summ=$('.summary')?$('.summary').outerHTML:'';
+  const yarn=$('#yarnOut').innerHTML;
+  const date=new Date().toLocaleDateString();
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop-shoulder pullover pattern</title>
+<style>
+:root{--ink:#1B2420;--muted:#54615A;--rule:#C3CCC6;--accent:#1F6550;--wool:#D5E6DE;--grid:#1F655038;--warn:#744A00;--warn-bg:#FBEFD2;
+--sans:"Atkinson Hyperlegible Next","Segoe UI",Helvetica,Arial,sans-serif}
+body{font-family:var(--sans);color:var(--ink);max-width:7.2in;margin:0.4in auto;padding:0 0.3in;line-height:1.55;font-size:11.5pt}
+h1{font-size:22pt;margin:0 0 4px} h2{font-size:15pt;margin:0 0 10px;break-before:page}
+h2.first{break-before:auto} h3{font-size:13pt;margin:18px 0 4px;break-after:avoid} h4{font-size:11pt;margin:12px 0 2px;break-after:avoid}
+p{margin:0 0 7px} .meta{color:var(--muted);font-size:10.5pt}
+svg{width:100%;height:auto;display:block;margin:10px 0}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;font-family:var(--sans);font-size:10pt}
+.summary div{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding:4px 0}
+.summary span:last-child{font-weight:600}
+ul.notes-list{list-style:none;padding:0;font-family:var(--sans);font-size:9.5pt}
+ul.notes-list li{background:var(--warn-bg);color:var(--warn);padding:5px 9px;margin:0 0 4px}
+.asides{color:var(--muted);font-size:10pt;padding:0;list-style:none} table.t th{text-align:left;padding:4px 8px} .caption{color:var(--muted);font-size:10pt}
+table.t{border-collapse:collapse;font-family:var(--sans);font-size:10pt;width:100%} table.t td{padding:4px 8px;border-bottom:1px solid var(--rule)}
+.big{font-size:16pt;font-weight:700;font-family:var(--sans)}
+@page{margin:0.5in}
+</style></head><body>
+<h1>Drop-shoulder pullover</h1><p class="meta">Generated ${date} from your measurements.</p>
+<h2 class="first">Schematic</h2>${schematic(o)}${summ}${wl?`<ul class="notes-list">${wl}</ul>`:''}${$('.asides')?$('.asides').outerHTML:''}
+<h2>Pattern</h2>${pattern(o)}
+<h2>Yarn and measurements</h2>${yarn}<h3>Measurements and choices used</h3>${inputsTable()}
+<p class="meta" style="margin-top:24px">${CREDIT}</p>
+</body></html>`;
+}
+$('#dlBtn').addEventListener('click',async()=>{
+  const msg=$('#dlMsg'); msg.textContent='';
+  const o=compute(); if(o.missing.length){ msg.textContent='Fill in the missing fields first.'; return; }
+  try{
+    await DL.save({filename:'drop-shoulder-pattern.html',data:buildDoc(o)});
+    msg.textContent='Saved. Open the file in your browser to print it.';
+  }catch(e){
+    const c=e&&e.code;
+    if(c==='declined') return;
+    if(c==='extension_not_enabled'){ msg.textContent='HTML downloads are switched off in this view.'; return; }
+    if(c==='rate_limited'){ msg.textContent='A save prompt is already open.'; return; }
+    msg.textContent='Download isn\'t available here.'; if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(c)) $('#dlBtn').classList.add('hidden');
+  }
+});
+(async()=>{ try{
+  const d=window.claude ? (window.claude.use && await window.claude.use('downloads')) : browserDL;
+  if(d){ DL=d; $('#dlBtn').classList.remove('hidden'); }
+}catch(e){} })();
+
+/* ---------- guided setup: the drawing ----------
+   One set of numbers (P) describes the whole picture, in inches with 0,0 at the top centre of the sweater.
+   Changing an answer sets new target numbers (target) and every frame moves P a little closer to them. */
+const WOOLS={pine:['Pine','#2F7A62','#CFE3D8'],madder:['Madder','#B5402F','#F1D0C6'],indigo:['Indigo','#3A5597','#CFD9EF'],
+  ochre:['Ochre','#C98F22','#F3E4BC'],heather:['Heather','#7F5C90','#E3D7E9'],oat:['Oatmeal','#D3C6AB','#7C8A80']};
+const SLANT=47*Math.PI/180, DX=Math.cos(SLANT), DY=Math.sin(SLANT); // direction the arms and sleeves point
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const shade=(c,f)=>`rgb(${c.map(v=>Math.round(f>0?v+(255-v)*f:v*(1+f))).join(',')})`;
+const inU=x=>S.unit==='cm'?Math.round(x*5.08)/2:x; // inches to the unit in use
+const toIn=(k,s)=>parseFloat((s||S)[k])/(S.unit==='cm'?2.54:1);
+// Stand-in sizes for the drawing until a measurement is typed, and the range that looks like a real one (inches).
+const TYPICAL={bust:[40,20,80],upper:[37,18,75],hip:[42,20,85],waist:[34,18,80],waistDown:[16.5,8,24],setin:[8,5,14],biceps:[12.5,6,28],
+  wrist:[6.5,4,13],length:[25,12,42],sleeve:[17.5,4,28],span:[NaN,12,60]};
+const LENGTHS={crop:18,hip:25,tunic:32};
+function artOf(over){
+  const s=Object.assign({},S,over), y=YARNS[s.yarn], g=y.book||y.start;
+  for(const k in TYPICAL){ const [d,lo,hi]=TYPICAL[k], v=toIn(k,s); if(!(v>=lo&&v<=hi)) s[k]=k==='span'||(k==='hip'&&s.shape==='straight')?'':inU(k==='length'?LENGTHS[s.len]||25:d); }
+  for(const k in DEFAULTS) if(typeof DEFAULTS[k]==='number'&&!isFinite(parseFloat(s[k]))) s[k]=['steekSts','buffer','patPlus','gStsOver','gRowsOver'].includes(k)?DEFAULTS[k]:inU(DEFAULTS[k]);
+  let spi=parseFloat(s.gSts)/toIn('gStsOver',s), rpi=parseFloat(s.gRows)/toIn('gRowsOver',s);
+  if(!(spi>=2&&spi<=12)||over&&over.yarn){ spi=g[0]/4; s.gSts=g[0]; s.gStsOver=inU(4); }
+  if(!(rpi>=2&&rpi<=18)||over&&over.yarn){ rpi=g[1]/4; s.gRows=g[1]; s.gRowsOver=inU(4); }
+  const keep=S; let o; S=s; try{ o=compute(); } finally{ S=keep; }
+  const at=k=>toIn(k,s), sl=o.slopeRows/o.rpi, A=o.A, L=o.total, rib=o.ribBr/o.rpi, hb=o.backW/2, hh=hb+o.dHem/2/o.spi;
+  const lo=L-rib-0.5, hi=sl+A+0.5, wy=Math.max(hi,Math.min(lo,o.hour?at('waistDown'):(lo+hi)/2)), t=(wy-hi)/Math.max(0.1,lo-hi);
+  const bust=at('bust'), hip=isFinite(at('hip'))?at('hip'):bust*1.04, w=isFinite(at('waist'))?at('waist'):bust*0.85, wool=WOOLS[s.wool]||WOOLS.pine;
+  const dark=getComputedStyle(document.documentElement).colorScheme==='dark', c=rgb(wool[1]), bg=rgb(wool[2]).map(v=>dark?v*0.28+12:v);
+  return {hb,hh,hw:o.hour?hb+o.dWaist/2/o.spi:hb+(hh-hb)*t,wy,cv:o.hour?1:0,n:o.notchIn,A,sl,L,rib,nk:o.Nb/o.spi/2,nd:sl+o.fdR/o.rpi,band:Math.min(2,at('ribNeck')),
+    sL:o.Sr/o.rpi,cf:o.cuffW/2,rc:o.ribSr/o.rpi,st:3.9/spi,gs:spi,gr:rpi,
+    bh:bust/6,wh:w/6,hip:hip/6,wd:at('waistDown'),sw:bust/16+4.6,bic:at('biceps')/6,wri:at('wrist')/6,si:at('setin'),up:at('upper')/6,span:isFinite(at('span'))?at('span'):2*(hb-o.notchIn),
+    r:c[0],g:c[1],b:c[2],br:bg[0],bg:bg[1],bb:bg[2],
+    ex:s.method==='flat'?1:0,sk:o.steek?1:0,fab:1,fig:0,swa:0,cx:0,cy:12,cw:54,ch:40};
+}
+function sideTo(c,x0,y0,x1,y1,cv){ // straight when cv is 0, a soft curve when it is 1
+  const m=(y0+y1)/2, L=(a,b,t)=>a+(b-a)*t;
+  c.bezierCurveTo(L(L(x0,x1,1/3),x0,cv),L(L(y0,y1,1/3),m,cv),L(L(x0,x1,2/3),x1,cv),L(L(y0,y1,2/3),m,cv),x1,y1);
+}
+function neckTo(c,p,d,dir){ // from one shoulder to the other, dipping by d
+  const k=p.nk*dir;
+  c.bezierCurveTo(k,d*0.8,k*0.64,d,0,d); c.bezierCurveTo(-k*0.64,d,-k,d*0.8,-k,0);
+}
+function bodyPath(c,p){
+  const e=p.hb-p.n, U=p.sl+p.A, r=p.L-p.rib;
+  c.beginPath(); c.moveTo(-p.nk,0); c.lineTo(-e,p.sl); c.lineTo(-e,U); c.lineTo(-p.hb,U);
+  sideTo(c,-p.hb,U,-p.hw,p.wy,p.cv); sideTo(c,-p.hw,p.wy,-p.hh,r,p.cv); c.lineTo(-p.hh,p.L); c.lineTo(p.hh,p.L); c.lineTo(p.hh,r);
+  sideTo(c,p.hh,r,p.hw,p.wy,p.cv); sideTo(c,p.hw,p.wy,p.hb,U,p.cv); c.lineTo(e,U); c.lineTo(e,p.sl); c.lineTo(p.nk,0);
+  neckTo(c,p,p.nd,1); c.closePath();
+}
+function sleevePts(p){ // right sleeve; the left one is mirrored
+  const e=p.hb-p.n, mx=e, my=p.sl+p.A/2, at=(u,v)=>[mx+DX*u+DY*v,my+DY*u-DX*v];
+  return {mx,my,pts:[[e,p.sl],at(p.sL-p.rc,p.cf),at(p.sL,p.cf),at(p.sL,-p.cf),at(p.sL-p.rc,-p.cf),[e,p.sl+p.A]]};
+}
+function poly(c,pts){ c.beginPath(); pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.closePath(); }
+// Rows of V-shaped knit stitches, lined up with the bottom edge y1. Below ribFrom, two columns in four sink back as purls.
+function stitches(c,x0,x1,y0,y1,st,rh,ribFrom,col){
+  const legs=[new Path2D(),new Path2D()];
+  for(let y=y1-rh/2;y>y0-rh;y-=rh){
+    const rib=y>ribFrom, w=rib?st*0.62:st; // ribbing pulls in, so its columns are narrower
+    for(let i=Math.floor(x0/w);i*w<x1;i++){
+      if(rib&&((i%4)+4)%4>1) continue;
+      const x=(i+0.5)*w;
+      legs[0].moveTo(x-w*0.36,y-rh*0.5); legs[0].lineTo(x-w*0.1,y+rh*0.42);
+      legs[1].moveTo(x+w*0.36,y-rh*0.5); legs[1].lineTo(x+w*0.1,y+rh*0.42);
+    }
+  }
+  c.lineCap='round'; c.lineWidth=st*0.34;
+  c.strokeStyle=shade(col,0.16); c.stroke(legs[0]); c.strokeStyle=shade(col,0.02); c.stroke(legs[1]);
+}
+function drawArt(cv,p,opt){
+  opt=opt||{}; const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight; if(!W||!H) return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  const c=cv.getContext('2d'), k=Math.min(W/p.cw,H/p.ch), col=[p.r,p.g,p.b], bg=[p.br,p.bg,p.bb], lite=p.br+p.bg+p.bb>380;
+  const line=lite?'#1B2420':'#E4EBE6', kn=opt.kn??1;
+  c.setTransform(dpr,0,0,dpr,0,0); c.globalAlpha=1; c.fillStyle=shade(bg,0); c.fillRect(0,0,W,H);
+  if(p.swa>0.01){ c.globalAlpha=p.swa; drawSwatch(c,W,H,p,col,line,opt); c.globalAlpha=1; if(p.swa>0.99) return; }
+  c.save(); c.translate(W/2-p.cx*k,H/2-p.cy*k); c.scale(k,k); c.lineJoin='round';
+  const vis=1-p.swa, sv=sleevePts(p), rh=p.st*0.76;
+  if(p.fig>0.01){ c.globalAlpha=p.fig*vis; drawFigure(c,p,shade(bg,lite?-0.16:0.14)); }
+  const both=f=>{ [1,-1].forEach(m=>{ c.save(); c.scale(m,1); c.translate(p.ex*2.6,p.ex*1.4); f(); c.restore(); }); };
+  const ghost=Math.max(1-p.fab,kn<1?0.55:0)*vis;
+  if(p.fab>0.01){
+    c.globalAlpha=p.fab*vis;
+    // inside of the back, seen through the neck
+    c.save(); if(kn<1){ c.beginPath(); c.rect(-60,p.L*(1-kn),120,90); c.clip(); }
+    c.beginPath(); c.moveTo(-p.nk,0); neckTo(c,{nk:-p.nk},1,1); neckTo(c,p,p.nd,1); c.closePath(); c.fillStyle=shade(col,-0.5); c.fill();
+    bodyPath(c,p); c.fillStyle=shade(col,-0.3); c.fill();
+    c.save(); c.clip(); stitches(c,-Math.max(p.hb,p.hh),Math.max(p.hb,p.hh),Math.max(0,p.L*(1-kn)),p.L,p.st,rh,p.L-p.rib,col); c.restore();
+    c.lineWidth=0.16; c.strokeStyle=shade(col,-0.42); bodyPath(c,p); c.stroke();
+    // neckband: ribs drawn as dashes along the neck edge
+    [[1,-p.nk,1],[p.nd,p.nk,1]].forEach(([d,x])=>{ c.beginPath(); c.moveTo(x,0); neckTo(c,{nk:x},d,1); c.lineCap='butt';
+      c.lineWidth=p.band+0.24; c.strokeStyle=shade(col,-0.42); c.stroke(); c.lineWidth=p.band; c.setLineDash([p.st*0.7,p.st*0.42]); c.strokeStyle=shade(col,d===1?-0.15:0.12); c.stroke(); c.setLineDash([]); });
+    c.restore();
+    both(()=>{
+      c.save(); poly(c,sv.pts); c.clip(); c.translate(sv.mx,sv.my); c.rotate(SLANT-Math.PI/2);
+      const top=kn<1?p.sL*(1-kn):-p.A, w=Math.max(p.A,p.cf)+1; c.beginPath(); c.rect(-w*2,top-(kn<1?0:p.A),w*4,99); c.clip();
+      c.fillStyle=shade(col,-0.3); c.fillRect(-w*2,-p.A*2,w*4,99); stitches(c,-w,w,top,p.sL,p.st,rh,p.sL-p.rc,col); c.restore();
+      if(kn>=1){ poly(c,sv.pts); c.lineWidth=0.16; c.strokeStyle=shade(col,-0.42); c.stroke(); }
+    });
+  }
+  if(ghost>0.01){ c.globalAlpha=ghost; c.strokeStyle=line; c.lineWidth=1.6/k; c.setLineDash([6/k,5/k]); bodyPath(c,p); c.stroke(); both(()=>{ poly(c,sv.pts); c.stroke(); }); c.setLineDash([]); }
+  if(p.sk>0.01){ // steek cutting lines
+    const e=p.hb-p.n, cut=()=>{ c.beginPath(); [-e,e].forEach(x=>{ c.moveTo(x,p.sl); c.lineTo(x,p.sl+p.A); }); c.moveTo(0,0.2); c.lineTo(0,p.nd); };
+    c.globalAlpha=p.sk*p.fab*vis; c.lineCap='butt'; cut(); c.strokeStyle='#fff'; c.lineWidth=0.7; c.stroke(); cut(); c.strokeStyle='#1B2420'; c.lineWidth=0.3; c.setLineDash([0.9,0.6]); c.stroke(); c.setLineDash([]);
+  }
+  c.globalAlpha=vis;
+  if(kn<1&&p.fab>0.5) drawNeedles(c,p,kn,opt.t||0,col,!opt.thumb);
+  let tag=null;
+  if(opt.tape){ c.globalAlpha=vis; tag=drawTape(c,tapeFor(opt.tape,p,sv),opt.tf??1); }
+  c.restore();
+  if(tag&&opt.label){
+    let x=tag[0]*k+W/2-p.cx*k, y=tag[1]*k+H/2-p.cy*k; c.font='700 22px "Atkinson Hyperlegible Next","Segoe UI",sans-serif';
+    const w=c.measureText(opt.label).width+24; x=Math.max(8+w/2,Math.min(W-8-w/2,x)); y=Math.max(26,Math.min(H-26,y));
+    c.fillStyle='#1B2420'; c.beginPath(); c.roundRect(x-w/2,y-19,w,38,4); c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(opt.label,x,y+1);
+  }
+}
+function drawFigure(c,p,fill){ // a dress form with arms, sized from the measurements
+  const s=p.sw, hy=p.wd+8, by=p.wd+12;
+  c.fillStyle=fill; c.fillRect(-0.7,by-1,1.4,40);
+  c.beginPath(); c.moveTo(-2.3,-4.6); c.bezierCurveTo(-2.2,-1.6,-2.6,-0.7,-s,1.1);
+  c.bezierCurveTo(-s-0.6,3,-p.bh,5,-p.bh,8.2); c.bezierCurveTo(-p.bh,11,-p.wh,p.wd-3,-p.wh,p.wd); c.bezierCurveTo(-p.wh,p.wd+3,-p.hip,hy-4,-p.hip,hy); c.lineTo(-p.hip*0.93,by);
+  c.quadraticCurveTo(0,by+1.6,p.hip*0.93,by); c.lineTo(p.hip,hy); c.bezierCurveTo(p.hip,hy-4,p.wh,p.wd+3,p.wh,p.wd); c.bezierCurveTo(p.wh,p.wd-3,p.bh,11,p.bh,8.2);
+  c.bezierCurveTo(p.bh,5,s+0.6,3,s,1.1); c.bezierCurveTo(2.6,-0.7,2.2,-1.6,2.3,-4.6); c.quadraticCurveTo(0,-5.6,-2.3,-4.6); c.fill();
+  [1,-1].forEach(m=>{ c.save(); c.scale(m,1); c.translate(s-1.1,2.6); c.rotate(SLANT-Math.PI/2);
+    c.beginPath(); c.moveTo(-p.bic,0); c.bezierCurveTo(-p.bic,9,-p.wri*1.4,14,-p.wri,21.5); c.quadraticCurveTo(-p.wri*1.5,25,0,27); c.quadraticCurveTo(p.wri*1.5,25,p.wri,21.5);
+    c.bezierCurveTo(p.wri*1.4,14,p.bic,9,p.bic,0); c.arc(0,0,p.bic,0,Math.PI,true); c.fill(); c.restore(); });
+}
+function drawNeedles(c,p,kn,t,col,ball){
+  const y=p.L*(1-kn), U=p.sl+p.A, r=p.L-p.rib;
+  const w=y<U?p.hb-p.n:y<p.wy?p.hb+(p.hw-p.hb)*(y-U)/(p.wy-U):y<r?p.hw+(p.hh-p.hw)*(y-p.wy)/(r-p.wy):p.hh;
+  const x=Math.sin(t*9)*w*0.92;
+  if(ball){ // working yarn and the ball it comes from
+    const bx=19, by=p.L+1, br=2.6*(1-kn*0.45);
+    c.strokeStyle=shade(col,0.1); c.lineWidth=0.34; c.beginPath(); c.moveTo(x,y); c.bezierCurveTo(x+4,y+9,bx-9,by+4,bx,by+br*0.8); c.stroke();
+    c.fillStyle=shade(col,-0.12); c.beginPath(); c.arc(bx,by,br,0,7); c.fill(); c.save(); c.translate(bx,by); c.rotate(-t*4); c.beginPath(); c.arc(0,0,br,0,7); c.clip();
+    c.lineWidth=0.2; for(let i=0;i<3;i++){ c.rotate(1.05); c.strokeStyle=shade(col,i%2?0.25:-0.32); for(let j=-2;j<3;j++){ c.beginPath(); c.arc(0,j*0.75-br*1.6,br*1.7,0.6,2.55); c.stroke(); } } c.restore();
+  }
+  const stick=(x0,y0,x1,y1)=>{ c.lineCap='round'; c.strokeStyle='#7A5326'; c.lineWidth=0.72; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke(); c.strokeStyle='#D9AE6E'; c.lineWidth=0.48; c.stroke(); c.fillStyle='#7A5326'; c.beginPath(); c.arc(x0,y0,0.7,0,7); c.fill(); };
+  stick(-w-3.4,y,w+1.6,y);
+  c.strokeStyle=shade(col,0.16); c.lineWidth=p.st*0.3; c.beginPath(); for(let i=Math.ceil(-w/p.st);i*p.st<w-p.st;i++){ const q=(i+0.5)*p.st; c.moveTo(q-p.st*0.25,y+0.5); c.lineTo(q-p.st*0.1,y-0.45); } c.stroke();
+  const a=0.5+Math.sin(t*38)*0.12; stick(x+Math.cos(a)*11,y+Math.sin(a)*11-1,x-1,y-0.8);
+}
+function tapeFor(key,p,sv){ // the line a tape measure follows, as points; tag is where the number goes
+  const line=(x0,y0,x1,y1)=>({pts:[[x0,y0],[x1,y1]]});
+  const arc=(x,y,rx,rot)=>{ const pts=[], back=[], cs=Math.cos(rot), sn=Math.sin(rot); rx+=0.25; for(let i=0;i<=40;i++){ const a=Math.PI*(1-i/40), u=Math.cos(a)*rx, v=Math.sin(a)*rx*0.24; pts.push([x+u*cs-v*sn,y+u*sn+v*cs]); back.push([x+u*cs+v*sn,y+u*sn-v*cs]); } return {pts,back}; };
+  const arm=d=>[p.sw-1.1+DX*d,2.6+DY*d];
+  if(key==='bust') return arc(0,8.2,p.bh,0);
+  if(key==='upper') return arc(0,5.4,p.up,0);
+  if(key==='waist') return arc(0,p.wd,p.wh,0);
+  if(key==='hip') return arc(0,p.wd+8,p.hip,0);
+  if(key==='biceps') return arc(...arm(5),p.bic*0.95,SLANT-Math.PI/2);
+  if(key==='wrist') return arc(...arm(21),p.wri,SLANT-Math.PI/2);
+  if(key==='setin') return line(p.sw,1.1,p.sw,1.1+p.si);
+  if(key==='waistDown') return line(3,0,3,p.wd);
+  if(key==='length') return line(p.nk,0,p.nk,p.L);
+  if(key==='span') return line(-p.span/2,1.2,p.span/2,1.2);
+  const a=sv.pts[5], b=sv.pts[3]; return line(a[0],a[1],b[0],b[1]); // sleeve
+}
+function drawTape(c,tp,f){
+  const P=tp.pts, seg=P.slice(1).map((q,i)=>Math.hypot(q[0]-P[i][0],q[1]-P[i][1])), tot=seg.reduce((a,b)=>a+b,0);
+  const at=d=>{ let i=0; while(i<seg.length-1&&d>seg[i]){ d-=seg[i]; i++; } const u=seg[i]?d/seg[i]:0, a=P[i], b=P[i+1]; return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(b[0]-a[0])/seg[i],(b[1]-a[1])/seg[i]]; };
+  if(tp.back){ c.beginPath(); tp.back.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.strokeStyle='#8A6410'; c.lineWidth=0.2; c.setLineDash([0.6,0.5]); c.stroke(); c.setLineDash([]); }
+  const end=tot*f; c.beginPath(); for(let i=0;i<=60;i++){ const q=at(end*i/60); i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]); }
+  c.lineCap='butt'; c.lineJoin='round'; c.strokeStyle='#8A6410'; c.lineWidth=1.15; c.stroke(); c.strokeStyle='#F4C94B'; c.lineWidth=0.95; c.stroke();
+  c.strokeStyle='#4A3508'; c.lineWidth=0.1; c.beginPath(); const tick=tp.tick||0.5, per=tp.per||2; for(let i=1;i*tick<end;i++){ const [x,y,tx,ty]=at(i*tick), l=i%per?0.2:0.42; c.moveTo(x+ty*0.47,y-tx*0.47); c.lineTo(x+ty*(0.47-l),y-tx*(0.47-l)); } c.stroke();
+  const e=at(end); c.strokeStyle='#5B6660'; c.lineWidth=0.35; c.beginPath(); c.moveTo(e[0]+e[3]*0.6,e[1]-e[2]*0.6); c.lineTo(e[0]-e[3]*0.6,e[1]+e[2]*0.6); c.stroke();
+  const m=at(end/2); return tp.back?[m[0],m[1]+2.6]:Math.abs(m[2])>0.9?[m[0],m[1]-2.4]:[m[0]-3.6,m[1]+0.5];
+}
+function drawSwatch(c,W,H,p,col,line,opt){
+  const q=opt.thumb?Math.max(W,H)/5:Math.min(W,H)/7.4, st=1/p.gs, rh=1/p.gr;
+  c.save(); c.translate(W/2+(opt.thumb?0:q*0.3),H/2-(opt.thumb?0:q*0.3)); c.scale(q,q);
+  c.beginPath(); c.roundRect(-2.6,-2.6,5.2,5.2,0.12); c.fillStyle=shade(col,-0.3); c.fill(); c.clip();
+  c.translate(-2,0); stitches(c,-1,5,-2.6,2.6,st,rh,9,col); c.restore();
+  if(opt.thumb) return;
+  c.save(); c.translate(W/2+q*0.3,H/2-q*0.3); c.scale(q/3,q/3); // tapes over exactly 4 in
+  const tape=(x0,y0,x1,y1)=>drawTape(c,{pts:[[x0,y0],[x1,y1]],tick:0.75,per:4},opt.tf??1);
+  tape(-6,8.7,6,8.7); tape(-8.7,-6,-8.7,6); c.restore();
+}
+
+/* ---------- guided setup: the questions ---------- */
+// An option is highlighted only when every value it would set is already in use. Sizes may differ by the rounding between in and cm.
+const inUse=patch=>Object.keys(patch).every(k=>typeof patch[k]==='number'?Math.abs(toIn(k)-toIn(k,patch))<0.11:S[k]===patch[k]);
+const only=(k,v)=>()=>S[k]===v;
+const measure=(k,q,p,cam,more)=>Object.assign({k,q,p,cam,scene:'measure'},more);
+const TORSO={cx:0,cy:12,cw:34,ch:36};
+const STEPS=[
+  {q:'What do you want to knit?',p:'These are all drop-shoulder pullovers, the one type this calculator can draft.',knit:true,opts:()=>[
+    ['Cropped pullover','Ends above your waist',{len:'crop',shape:'straight'}],
+    ['Hip-length pullover','Sits comfortably on the hip',{len:'hip'}],
+    ['Tunic','Covers your bum',{len:'tunic'}]]},
+  {q:'What shape should the body be?',zoom:true,opts:()=>[
+    ['Straight','Same width all the way up',{shape:'straight',bustEase:inU(6)}],
+    ['Boxy','Straight, with extra room',{shape:'straight',bustEase:inU(8)}],
+    ...(S.len==='crop'?[]:[['A-line','Widest at the hem',{shape:'sloped',bustEase:inU(6),hipEase:inU(11)}],
+    ['Tapered','Narrowest at the hem',{shape:'sloped',bustEase:inU(8),hipEase:inU(1)}],
+    ['Hourglass','Narrower at the waist',{shape:'hourglass',bustEase:inU(4),hipEase:inU(4),waistEase:inU(7)}]])]},
+  {q:'Which neckline?',cam:{cx:0,cy:5,cw:27,ch:19},opts:()=>[
+    ['Crew','Close to the neck',{neckW:inU(7),frontNeckD:inU(3.25)}],
+    ['Round','A little lower and wider',{neckW:inU(8),frontNeckD:inU(4.5)}],
+    ['Scoop','Low and open',{neckW:inU(9),frontNeckD:inU(6.5)}]]},
+  {q:'How should the sleeves fit?',opts:()=>[
+    ['Roomy','Deep armholes, the traditional look',{sleeveStart:'armhole'}],
+    ['Slim','Closer to the arm, with a wider body',{sleeveStart:'biceps'}]]},
+  {q:'How do you want to knit it?',cuts:true,opts:()=>[
+    ['Flat pieces','Knit back and forth, then sew together',{method:'flat'}],
+    ['Round, then flat','A tube to the armholes, then front and back',{method:'round',roundUpper:'divide'},{kn:0.62}],
+    ['Round, with steeks','One tube, then cut the armholes and neck open',{method:'round',roundUpper:'steek'}]]},
+  {q:'Which yarn weight?',p:'Thicker yarn makes bigger stitches and knits up faster.',wool:true,knit:true,opts:()=>Object.keys(YARNS).map(y=>
+    [y==='dk'?'DK':y[0].toUpperCase()+y.slice(1),`${YARNS[y].range.join('–')} sts per ${per()}`,{yarn:y},{swatch:true}])},
+  {q:'What is your gauge?',p:'Count the stitches and rows on a washed, dried swatch.',scene:'swatch'},
+  measure('bust','Bust or chest','Around the fullest part.',TORSO),
+  measure('upper','Upper torso','Around, high in the armpits.',TORSO,{when:()=>S.split==='uneven'}),
+  measure('hip','Hip','Around the fullest part.',{cx:0,cy:18,cw:34,ch:34},{when:()=>S.len!=='crop'||S.shape!=='straight',opt:()=>S.shape==='straight'}),
+  measure('waist','Waist','Around the narrowest part.',{cx:0,cy:14,cw:34,ch:34},{when:only('shape','hourglass')}),
+  measure('waistDown','Shoulder to waist','Straight down from the top of your shoulder.',{cx:0,cy:11,cw:34,ch:34},{when:only('shape','hourglass')}),
+  measure('setin','Armhole depth','From the top of your shoulder to where the armhole of a fitted sweater would end.',{cx:4,cy:7,cw:30,ch:26},{opt:()=>S.sleeveStart==='biceps'}),
+  measure('biceps','Biceps','Around the fullest part of your upper arm.',{cx:8,cy:8,cw:30,ch:28},{when:only('sleeveStart','biceps')}),
+  measure('span','Seam to seam','Arms out, from one sleeve seam to the other. Best at least a hand-width past each shoulder.',{cx:0,cy:8,cw:42,ch:30},{when:only('sleeveStart','biceps'),opt:()=>true}),
+  measure('wrist','Wrist','Around your wrist bone.',{cx:15,cy:16,cw:28,ch:26}),
+  measure('length','Sweater length',()=>'From the top of your shoulder to the hem. '+({crop:'A cropped sweater ends above your waist.',tunic:'A tunic ends below your bum.'}[S.len]||'A hip-length sweater ends where it sits comfortably on your hip.'),{cx:0,cy:13,cw:46,ch:42}),
+  measure('sleeve','Sleeve length','From the bottom of the armhole to the end of the cuff.',{cx:10,cy:13,cw:36,ch:32}),
+  {q:'Your sweater is ready to knit',scene:'done',knit:true}
+];
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const G={on:false,i:0,P:null,to:null,kn:1,tf:1,t:0,raf:0,last:0};
+const gSteps=()=>STEPS.filter(s=>!s.when||s.when());
+const gStep=()=>gSteps()[G.i];
+function gAim(){ // work out the picture for the current question
+  const s=gStep(), a=artOf(s.wool?{yarn:S.yarn}:undefined); // the yarn question shows that yarn's typical stitches
+  if(s.scene==='measure') Object.assign(a,{fab:0,fig:1,ex:0,sk:0});
+  if(s.scene==='swatch') a.swa=1;
+  if(s.scene==='done') a.ex=0;
+  if(!s.cuts) a.sk=0; // cutting lines only where the steek question explains them
+  Object.assign(a,s.cam||{cx:0,cy:a.L/2+0.5,cw:Math.max(54,2*(a.hb+a.sL*DX+a.cf+3)),ch:a.L+9});
+  G.to=a; if(!G.P||calm.matches) G.P=Object.assign({},a);
+  gPlay();
+}
+function gPlay(){ if(!G.on) return; if(calm.matches){ G.kn=1; G.tf=1; gDraw(); return; } if(!G.raf){ G.last=performance.now(); G.raf=requestAnimationFrame(gTick); } }
+function gTick(now){
+  G.raf=0; if(!G.on) return;
+  const dt=Math.min(0.05,(now-G.last)/1000), f=1-Math.exp(-dt*8); G.last=now; G.t+=dt; let busy=false;
+  for(const k in G.to){ const d=G.to[k]-G.P[k]; if(Math.abs(d)>0.004){ G.P[k]+=d*f; busy=true; } else G.P[k]=G.to[k]; }
+  if(G.kn<1){ G.kn=Math.min(1,G.kn+dt/2.6); busy=true; }
+  if(G.tf<1){ G.tf=Math.min(1,G.tf+dt/0.9); busy=true; }
+  gDraw(); if(busy) G.raf=requestAnimationFrame(gTick);
+}
+function gDraw(){
+  const s=gStep(), v=s.k?toIn(s.k):NaN, e=1-Math.pow(1-G.tf,3);
+  drawArt($('#gStage'),G.P,{kn:G.kn,t:G.t,tf:e,tape:s.k,label:v>0?fmt(v):''});
+}
+function gThumbs(){
+  const s=gStep(); if(!s.opts) return;
+  const os=s.opts(); $$('#gBody .g-opts canvas').forEach((cv,i)=>{
+    const [,,patch,x={}]=os[i], a=artOf(patch);
+    if(x.swatch){ a.swa=1; a.gs*=0.42; a.gr*=0.42; }
+    if(s.zoom||s.cam) a.ex=0;
+    if(!s.cuts) a.sk=0;
+    Object.assign(a,s.cam?{cx:0,cy:4.2,cw:26,ch:18}:s.zoom?{cx:0,cy:a.L/2+0.3,cw:38,ch:a.L+4}:{cx:0,cy:Math.max(a.L,24)/2+0.4,cw:56,ch:Math.max(a.L,24)+6}); a.st*=s.cam?1.2:1.9;
+    drawArt(cv,a,{thumb:true,kn:x.kn});
+  });
+}
+function gShow(focus){ // build the panel for the current question
+  const list=gSteps(); G.i=Math.max(0,Math.min(list.length-1,G.i)); const s=list[G.i], b=$('#gBody');
+  const pg=$('#gProg'); pg.innerHTML=list.map((_,i)=>`<i class="${i<=G.i?'on':''}"></i>`).join(''); pg.setAttribute('aria-label',`Question ${G.i+1} of ${list.length}`);
+  const sub=typeof s.p==='function'?s.p():s.p, optional=s.opt&&s.opt();
+  let h=`<div><h2 tabindex="-1">${s.q}</h2>${sub?`<p>${sub}${optional?' Optional.':''}</p>`:''}`;
+  if(s.opts) h+=`<div class="g-opts">${s.opts().map(([a,t,patch],i)=>`<button type="button" data-opt="${i}" aria-pressed="${inUse(patch)}"><canvas aria-hidden="true"></canvas><b>${a}</b><span>${t}</span></button>`).join('')}</div>`;
+  if(s.wool) h+=`<div class="g-wool" role="group" aria-label="Colour, for the picture only"><span>Picture colour</span>${Object.keys(WOOLS).map(w=>`<button type="button" data-wool="${w}" aria-label="${WOOLS[w][0]}" aria-pressed="${S.wool===w}" style="background:${WOOLS[w][1]}"></button>`).join('')}</div>`;
+  if(s.k) h+=`<div class="g-num"><input type="number" inputmode="decimal" step="any" min="0" data-key="${s.k}" aria-label="${s.q}"><span class="u">${S.unit}</span></div>`;
+  if(s.scene==='swatch'){
+    ['gStsOver','gRowsOver'].forEach(k=>{ if(!(parseFloat(S[k])>0)) S[k]=inU(4); });
+    h+=`<div class="g-num"><label for="gqS">Stitches in ${S.gStsOver} ${S.unit}</label><input id="gqS" type="number" inputmode="decimal" step="any" min="0" data-key="gSts"></div><div class="g-num"><label for="gqR">Rows in ${S.gRowsOver} ${S.unit}</label><input id="gqR" type="number" inputmode="decimal" step="any" min="0" data-key="gRows"></div><p>No swatch yet? <button type="button" class="link" id="gTypical">Use a typical gauge</button> and check it before you cast on.</p>`;
+  }
+  if(s.scene==='done'){
+    const o=compute();
+    if(o.missing.length) h=`<div><h2 tabindex="-1">Almost there</h2><p>Still needed: ${o.missing.map(m=>m.label.toLowerCase()).join(', ')}. Go back, or fill these in on the full form.</p>`;
+    else { h+=`<div class="summary">${[['Finished bust',fmt(o.backW+o.frontW)],['Length',fmt(o.total)],[o.round?'Body cast-on':'Back cast-on',(o.round?o.bodySts:o.hemBack)+' sts'],['Sleeve cast-on',(o.round&&S.roundSleeve==='topdown'?o.topSts+' sts picked up':o.cuffSts+' sts')]].map(([a,v])=>`<div><span>${a}</span><span>${v}</span></div>`).join('')}</div>`;
+      if(o.warn.length) h=h.replace(s.q,'Check these before you knit')+`<ul class="notes-list">${o.warn.map(w=>`<li>${w}</li>`).join('')}</ul>`; h+=`<p>You can adjust ease, ribbing and other details on the full form.</p>`; }
+  }
+  if(s.scene==='done') h+=`<p class="credit"><small>${CREDIT}</small></p>`;
+  b.innerHTML=h+'<p class="g-msg" role="status"></p></div>'; b.scrollTop=0;
+  gCheck();
+  $('#gBack').style.visibility=G.i?'visible':'hidden';
+  $('#gNext').textContent=s.scene==='done'?(compute().missing.length?'Open the full form':'Open the pattern'):'Next';
+  render(); G.tf=0; if(s.knit) G.kn=0; gAim(); gThumbs();
+  if(focus){ const i=matchMedia('(pointer:fine)').matches&&b.querySelector('input'); (i||b.querySelector('h2')).focus({preventScroll:true}); }
+}
+function gCheck(){ // a note under the field when the number looks unlikely
+  const s=gStep(), msg=$('#gBody .g-msg'), v=s.k?toIn(s.k):NaN, r=TYPICAL[s.k];
+  if(s.scene==='swatch') msg.textContent=String(S.gSts).length>1?gaugeNote(parseFloat(S.gSts)/toIn('gStsOver')):'';
+  else msg.textContent=r&&v>0&&(v<r[1]||v>r[2])&&String(S[s.k]).length>1?`That's an unusual size. Check the number, and that ${S.unit==='cm'?'centimetres':'inches'} is right.`:'';
+}
+function gToggle(on){
+  G.on=on; $('#guide').classList.toggle('hidden',!on); $$('body > header, body > .wrap, body > footer').forEach(e=>{ e.inert=on; }); document.body.style.overflow=on?'hidden':'';
+  if(on){ G.i=0; G.P=null; G.kept=null; gShow(true); } else { cancelAnimationFrame(G.raf); G.raf=0; render(); $('#guideBtn').focus(); }
+}
+function gNext(){
+  const s=gStep(), msg=$('#gBody .g-msg');
+  const bad=s.scene==='swatch'?!(parseFloat(S.gSts)>0&&parseFloat(S.gRows)>0):s.k?!(parseFloat(S[s.k])>0)&&!(s.opt&&s.opt()&&String(S[s.k]).trim()===''):false;
+  if(bad){ msg.textContent=s.k?'Enter a number to continue.':'Enter both numbers to continue.'; return; }
+  // Sizes set on the full form may match none of the options, so a second press keeps them.
+  if(s.opts&&!s.opts().some(x=>inUse(x[2]))&&G.kept!==s){ G.kept=s; msg.textContent='Pick one, or press Next again to keep the sizes already set.'; return; }
+  if(s.scene==='done'){ const ok=!compute().missing.length; gToggle(false); if(ok) $('.tabs [data-tab="pattern"]').click(); return; }
+  G.i++; gShow(true);
+}
+$('#guideBtn').addEventListener('click',()=>gToggle(true));
+$('#gClose').addEventListener('click',()=>gToggle(false));
+$('#gNext').addEventListener('click',gNext);
+$('#gBack').addEventListener('click',()=>{ G.i--; gShow(true); });
+$('#guide').addEventListener('keydown',e=>{ if(e.key==='Escape') gToggle(false); else if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); gNext(); } });
+$('#gBody').addEventListener('click',e=>{
+  const s=gStep(), b=e.target.closest('[data-opt]'), w=e.target.closest('[data-wool]');
+  if(b){ const os=s.opts(); Object.assign(S,os[b.dataset.opt][2]); if(s.wool) G.kn=0; $('#gBody .g-msg').textContent=''; }
+  else if(w){ S.wool=w.dataset.wool; $$('[data-wool]').forEach(x=>x.setAttribute('aria-pressed',x===w)); }
+  else if(e.target.id==='gTypical') $('#fillGauge').click();
+  else return;
+  save(); render(); if(s.opts){ const os=s.opts(); $$('[data-opt]').forEach((x,i)=>x.setAttribute('aria-pressed',inUse(os[i][2]))); } gAim(); if(w) gThumbs();
+});
+// Runs after the page's own input handler has stored the value.
+document.addEventListener('input',e=>{
+  if(!G.on||!e.target.closest('#gBody')) return;
+  gCheck(); gAim();
+});
+$('#guide .seg').addEventListener('click',()=>{ if(G.on) gShow(false); });
+new ResizeObserver(()=>{ if(G.on){ gDraw(); gThumbs(); } }).observe($('#gStage'));
+
+/* ---------- automatic checks: open the page with #test at the end of the address ---------- */
+function runChecks(){
+  const keep=S, bad=[]; let n=0;
+  const is=(name,got,want)=>{ n++; if(String(got)!==String(want)) bad.push(`${name}: expected ${want}, got ${got}`); };
+  const use=x=>{ S=Object.assign({},DEFAULTS,EXAMPLE,x); return compute(); };
+  try{
+    let o=use(); // the book's worked example
+    is('Example: back, front, neck sts',[o.backSts,o.frontSts,o.Nb],[110,120,40]);
+    is('Example: sleeve sts, interval, increases',[o.cuffSts,o.topSts,o.iv,o.incs],[50,100,4,25]);
+    is('Example: rows to armhole, sleeve rows',[o.Hr,o.Sr],[134,134]);
+    o=use({split:'even',round42:true,bust:41.6,shape:'sloped',hip:58,hipEase:0}); // A-line example, p. 114
+    is('A-line: hem, bust, decreases, interval',[o.hemBack,o.backSts,o.phases[0].n,o.phases[0].iv],[146,114,16,6]);
+    o=use({wristEase:5}); is('Sleeve interval can be odd',o.iv,5);
+    is('Wrong-side increase at the right edge',pattern(o).includes('Purl to last st, M1PR, p1'),true);
+    o=use({frontNeckD:6.5}); is('Scoop decrease rates',o.decs.map(d=>d[0]),[2,4,6]);
+    is('Scoop decreases all fit',[o.decs.reduce((t,d)=>t+d[1],0)===o.D,o.fShapeRows<=o.fdR],[true,true]);
+    is('Hip sets a straight body',use({hip:48}).backSts>110,true);
+    is('Hip is ignored when cropped',use({hip:48,len:'crop'}).backSts,110);
+    use({gSts:'',gRows:''}); convertUnits('cm'); is('Blank gauge in cm is over 10',[S.gStsOver,S.gRowsOver],[10,10]);
+  }catch(e){ bad.push('Stopped by an error: '+e.message); }
+  S=keep;
+  let box=$('#checks'); if(!box){ box=document.createElement('pre'); box.id='checks'; box.style.cssText='margin:0;padding:16px 24px;white-space:pre-wrap;font:inherit;font-weight:700'; document.body.prepend(box); }
+  box.textContent=bad.length?`${bad.length} of ${n} checks failed\n${bad.join('\n')}`:`All ${n} checks passed`;
+}
+const maybeCheck=()=>{ if(location.hash==='#test') runChecks(); };
+window.addEventListener('hashchange',maybeCheck);
+
+$('[data-credit]').innerHTML=CREDIT;
+render();
+maybeCheck();
+})();
+</script>
+</body>
+</html>
