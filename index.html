@@ -1053,7 +1053,7 @@ function sleeveTopDown(o){
   }
   const straight=o.tsR-o.notchRows;
   if(straight>0) h+=`<p>Work ${rnds(straight)} even in St st.</p>`;
-  if(o.incs>0) h+=`<h4>Shape sleeve</h4><p>Decrease round: K1, k2tog, knit to last 3 sts, ssk, k1. Work a decrease round every ${o.iv} rounds ${plural(o.incs,'time')}. ${o.cuffSts} sts.</p>`;
+  if(o.incs>0) h+=`<h4>Shape sleeve</h4><p>Decrease round: K1, ssk, knit to last 3 sts, k2tog, k1. Work a decrease round every ${o.iv} rounds ${plural(o.incs,'time')}. ${o.cuffSts} sts.</p>`;
   const toCuff=o.Sr-o.ribSr;
   h+=`<p>Work even until sleeve measures ${fmt(toCuff/o.rpi)} (${plural(toCuff,'row')} including any worked flat) from the pick-up.</p><p>${roundRib()} for ${fmt(o.ribSr/o.rpi)} (${rnds(o.ribSr)}). BO all sts in pattern.</p>`;
   return h;
@@ -1878,6 +1878,7 @@ function runChecks(){
     is('Scoop decreases all fit',[o.decs.reduce((t,d)=>t+d[1],0)===o.D,o.fShapeRows<=o.fdR],[true,true]);
     is('Hip sets a straight body',use({hip:48}).backSts>110,true);
     is('Hip is ignored when cropped',use({hip:48,len:'crop'}).backSts,110);
+    is('Top-down sleeve decreases follow the edge',pattern(use({type:'drop',method:'round',roundSleeve:'topdown'})).includes('K1, ssk, knit to last 3 sts, k2tog, k1.'),true);
     is('Impossible sizes stop the pattern',use({sleeve:6}).broken,true);
     o=use({bust:40,wrist:6.5,span:''}); const saved={unit:S.unit,figure:S.figure}; BODY.forEach(k=>{ saved[k]=S[k]; }); convertUnits('cm'); S.unit='cm';
     is('Saved measurements match after changing units',[isPerson(saved),sizeIn(saved,'bust')],[true,101.6]);
