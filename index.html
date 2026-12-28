@@ -47,7 +47,7 @@ input[type=number],select{font:inherit;color:var(--ink);background:var(--paper);
 input[type=number]{appearance:textfield;-moz-appearance:textfield}
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 select{width:auto;min-width:138px;text-align:left}
-:is(input,select,button,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:is(input,select,textarea,button,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .u{font-size:14px;color:var(--muted);min-width:20px}
 .gauge{display:grid;grid-template-columns:64px auto 64px auto;gap:8px 10px;align-items:center;justify-content:start;margin:10px 0}
 .gauge input{width:64px}
@@ -212,6 +212,9 @@ footer > p{font-size:14px;color:var(--muted);max-width:90ch;margin:0}
 #wForm input[type=text]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--field);border-radius:2px;padding:7px 8px;width:200px}
 #wForm input[type=color]{width:64px;height:36px;padding:3px;border:1px solid var(--field);border-radius:2px;background:var(--paper);cursor:pointer}
 #wForm .num input{width:72px}
+#wForm textarea{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--field);border-radius:2px;padding:7px 8px;resize:vertical}
+#wCard h3{font-size:17px;font-weight:600;margin:14px 0 0}
+#wCard .w-notes{color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
 #wCard .g-msg{color:var(--warn)}
 #swSel{max-width:220px}
 @media (max-width:900px){
@@ -2057,7 +2060,7 @@ function wFill(q){
 function wDraw(){
   const cv=$('#wArt'), w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
   const dpr=Math.min(2,window.devicePixelRatio||1), q=W.draft||wList()[W.i], card=$('#wCard').getBoundingClientRect(), side=card.top<h*0.4&&card.left>w*0.3;
-  const area=side?{x:16,y:0,w:card.left-32,h}:{x:8,y:0,w:w-16,h}, key=[w,h,area.w,isDark(),JSON.stringify(q)].join();
+  const area=side?{x:16,y:0,w:card.left-32,h}:{x:8,y:0,w:w-16,h}, key=[w,h,area.w,isDark(),q&&JSON.stringify({...q,notes:''})].join();
   if(W.size!==w+'x'+h+isDark()){ W.size=w+'x'+h+isDark(); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); W.table=layer(w,h,dpr,c=>drawTable(c,w,h,Math.min(area.w/9.4,h/7.4))); W.old=null; }
   if(key!==W.key){ W.key=key; W.art=q?layOut(wFill(q),w,h,area):null; }
   const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.drawImage(W.table,0,0);
@@ -2082,7 +2085,7 @@ function wShow(focus){
     card.innerHTML=`<div class="w-top"><button type="button" class="link" data-w="add">Add a swatch</button><button type="button" class="link" data-w="close">Close</button></div>
 <h2 tabindex="-1">${esc(q.yarn||'Unnamed yarn')}</h2>${q.colour?`<p>${esc(q.colour)}</p>`:''}
 <div class="w-gauge"><b>${per4('sts','stsOver')}</b> sts <b>${per4('rows','rowsOver')}</b> rows<span>in ${per()}</span></div>
-<dl>${rows.map(([a,b])=>`<div><dt>${a}</dt><i class="lead"></i><dd>${b}</dd></div>`).join('')}</dl>
+<dl>${rows.map(([a,b])=>`<div><dt>${a}</dt><i class="lead"></i><dd>${b}</dd></div>`).join('')}</dl>${q.notes?`<h3>Notes</h3><p class="w-notes">${esc(q.notes)}</p>`:''}
 <div class="btns"><button type="button" class="btn primary" data-w="use">${used?'Back to the sweater':'Use for sweater'}</button><button type="button" class="btn" data-w="edit">Edit</button></div>
 ${list.length>1?`<div class="w-nav"><button type="button" class="btn" data-w="prev">Previous</button><span aria-live="polite">${W.i+1} of ${list.length}</span><button type="button" class="btn" data-w="next">Next</button></div>`:''}`;
     $('#wArt').setAttribute('aria-label',`${swName(q)} swatch in ${swStitch(q).toLowerCase()}, lying on a table`);
@@ -2107,9 +2110,10 @@ ${sel('border','Border',BORDERS)}${sel('worked','Knit',{flat:'Flat',round:'In th
 ${row('needle','Needle size',`<select id="w-needle" name="needle">${Object.keys(NEEDLES).map(Number).sort((a,b)=>a-b).map(n=>`<option value="${n}"${n===+q.needle?' selected':''}>${swNeedle({needle:n})}</option>`).join('')}</select>`)}
 ${sel('nType','Needles',TIPS)}${sel('nMat','Made of',Object.fromEntries(Object.entries(TIPMAT).map(([k,v])=>[k,v[0]])))}
 <div class="row"><label for="w-grams">Weight</label><div class="num"><input type="number" inputmode="decimal" step="any" min="0" id="w-grams" name="grams" value="${q.grams}"><span class="u">g</span></div><span class="hint">Optional. Gives a better yarn estimate</span></div>
+<label for="w-notes">Notes</label><textarea id="w-notes" name="notes" rows="3" maxlength="2000">${esc(q.notes||'')}</textarea>
 <p class="g-msg" role="status"></p><div class="btns"><button class="btn primary">Save swatch</button>${old?'<button type="button" class="link" data-w="delete">Delete</button>':''}</div></form>`;
 }
-function wNew(){ const d=S.unit==='cm'?10:4; return {id:Date.now().toString(36),stash:'',yarn:'',colour:'',weight:S.yarn,hex:'#B9B2A3',unit:S.unit,w:'',h:'',sts:'',stsOver:d,rows:'',rowsOver:d,stitch:'stockinette',other:'',border:'garter',worked:'flat',needle:5,nType:'circular',nMat:'bamboo',grams:''}; }
+function wNew(){ const d=S.unit==='cm'?10:4; return {id:Date.now().toString(36),stash:'',yarn:'',colour:'',weight:S.yarn,hex:'#B9B2A3',unit:S.unit,w:'',h:'',sts:'',stsOver:d,rows:'',rowsOver:d,stitch:'stockinette',other:'',border:'garter',worked:'flat',needle:5,nType:'circular',nMat:'bamboo',grams:'',notes:''}; }
 function swatchError(q){ // the first thing wrong with a swatch, as [field, message]
   const u=q.unit==='cm'?2.54:1, bad=(k,lo,hi)=>!(q[k]>=lo&&q[k]<=hi);
   if(!q.stash) return ['stash','Choose a yarn.'];
@@ -2142,7 +2146,7 @@ $('#swatches').addEventListener('input',e=>{
 $('#swatches').addEventListener('submit',e=>{
   e.preventDefault(); const q=W.draft, msg=$('#wForm .g-msg'), bad=swatchError(q);
   if(bad){ msg.textContent=bad[1]; $(`#wForm [name="${bad[0]}"]`).focus(); return; }
-  ['w','h','sts','stsOver','rows','rowsOver','needle'].forEach(k=>{ q[k]=+q[k]; }); ['yarn','colour','other'].forEach(k=>{ q[k]=q[k].trim(); }); if(!(q.grams>0)) q.grams='';
+  ['w','h','sts','stsOver','rows','rowsOver','needle'].forEach(k=>{ q[k]=+q[k]; }); ['yarn','colour','other','notes'].forEach(k=>{ q[k]=(q[k]||'').trim(); }); if(!(q.grams>0)) q.grams='';
   const list=wList(), i=list.findIndex(x=>x.id===q.id), cur=curSwatch(), used=cur&&cur.id===q.id; if(i<0) list.push(q); else list[i]=q;
   if(!setSwatches(list)){ msg.textContent='This browser won\'t let the page save.'; return; }
   W.i=i<0?list.length-1:i; W.draft=null; if(used) useSwatch(q); wShow(true); // a sweater already using this swatch follows the change
