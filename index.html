@@ -128,6 +128,8 @@ main.out{min-width:0}
 .save p:empty,#guide [data-forget]{display:none}
 .g-body .credit{margin-top:22px}
 .g-saved{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}
+.g-saved [aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+select:disabled{color:var(--muted);opacity:1}
 .fields{max-width:380px}
 table.t{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;width:100%;max-width:640px}
 table.t th,table.t td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule)}
@@ -189,8 +191,37 @@ footer > p{font-size:14px;color:var(--muted);max-width:90ch;margin:0}
   .g-body h2{font-size:25px}
   .g-opts{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}.g-opts.four{max-width:320px}
 }
+/* swatch pages: a table with a paper card beside the swatch */
+#swatches{position:fixed;inset:0;z-index:10;background:#C3A580;overflow:hidden}
+#wArt{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#wCard{position:absolute;right:36px;top:50%;transform:translateY(-50%);width:390px;max-height:calc(100% - 48px);overflow-y:auto;background:var(--paper);border-radius:2px;padding:20px 26px 26px;box-shadow:0 3px 14px rgba(30,16,4,.38)}
+#wCard h2{font-size:25px;font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+#wCard h2:focus{outline:none}
+#wCard p{margin:4px 0 0;color:var(--muted)}
+#wCard .btns{margin-top:20px;align-items:center}
+.w-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.w-gauge{margin:18px 0 12px;font-size:17px}
+.w-gauge b{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1}
+.w-gauge b + b,.w-gauge b:nth-of-type(2){margin-left:10px}
+.w-gauge span{display:block;color:var(--muted);font-size:15px}
+#wCard dl{margin:0}
+#wCard dl div{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+#wCard dt{color:var(--muted)}#wCard dd{margin:0;text-align:right}
+.w-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+#wForm select{width:200px;min-width:0}
+#wForm input[type=text]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--field);border-radius:2px;padding:7px 8px;width:200px}
+#wForm input[type=color]{width:64px;height:36px;padding:3px;border:1px solid var(--field);border-radius:2px;background:var(--paper);cursor:pointer}
+#wForm .num input{width:72px}
+#wCard .g-msg{color:var(--warn)}
+#swSel{max-width:220px}
+@media (max-width:900px){
+  #swatches{display:grid;grid-template-rows:42vh minmax(0,1fr)}
+  #wArt{position:relative;inset:auto}
+  #wCard{position:relative;right:auto;top:auto;transform:none;width:auto;max-height:none;padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px));border-radius:0}
+  .w-top{margin-bottom:10px}#wCard h2{font-size:22px}#wForm input[type=text]{min-height:42px}
+}
 @media print{
-  #guide,#guideBtn,aside.inputs,.bar,#dlMsg,.fields,.more,footer details,[data-panel=fit]{display:none !important}
+  #swatches,#swBtn,#guide,#guideBtn,aside.inputs,.bar,#dlMsg,.fields,.more,footer details,[data-panel=fit]{display:none !important}
   [data-panel=pattern],[data-panel=yarn]{break-before:page}
   .schem-wrap svg{min-width:0;max-height:none}
   .pattern h3{break-after:avoid}
@@ -204,7 +235,7 @@ footer > p{font-size:14px;color:var(--muted);max-width:90ch;margin:0}
 <body>
 <header>
   <h1>Sweater calculator</h1>
-  <button type="button" class="btn primary" id="guideBtn">Guide me step by step</button>
+  <div class="btns"><button type="button" class="btn" id="swBtn">Swatches</button><button type="button" class="btn primary" id="guideBtn">Guide me step by step</button></div>
 </header>
 
 <div class="wrap">
@@ -216,6 +247,7 @@ footer > p{font-size:14px;color:var(--muted);max-width:90ch;margin:0}
   </fieldset>
   <fieldset>
     <legend>Yarn and gauge</legend>
+      <div class="row hidden" id="swRow"><label for="swSel">Swatch</label><select id="swSel"></select></div>
       <div class="row"><label for="yarn">Yarn weight</label><select id="yarn" data-key="yarn"><option value="fingering">Fingering</option><option value="sport">Sport</option><option value="dk">DK</option><option value="worsted">Worsted</option><option value="aran">Aran</option><option value="bulky">Bulky</option></select></div>
       <div class="gauge">
         <input type="number" step="any" min="0" data-key="gSts" aria-label="Stitches counted"><span>sts over</span>
@@ -227,7 +259,7 @@ footer > p{font-size:14px;color:var(--muted);max-width:90ch;margin:0}
   </fieldset>
   <fieldset>
     <legend>Your measurements</legend>
-      <div class="row hidden" id="savedRow"><label for="savedSel">Saved</label><select id="savedSel"></select></div>
+      <div class="row" id="savedRow"><label for="savedSel">Load a person</label><select id="savedSel"></select><span class="hint" id="savedHint">Type measurements below, then save them under a name</span></div>
       <div class="row"><span>Units</span><div class="seg" role="group" aria-label="Units" data-key="unit"><button type="button" data-val="in">in</button><button type="button" data-val="cm">cm</button></div></div>
       <div class="row"><label for="bust">Bust or chest</label><div class="num"><input id="bust" type="number" step="any" min="0" data-key="bust" data-len="1"><span class="u"></span></div><span class="hint">Around the fullest part</span></div>
       <div class="row" data-show="type=drop|setin|raglan&split=uneven"><label for="upper">Upper torso</label><div class="num"><input id="upper" type="number" step="any" min="0" data-key="upper" data-len="1"><span class="u"></span></div><span class="hint">Around, high in the armpits</span></div>
@@ -363,6 +395,11 @@ footer > p{font-size:14px;color:var(--muted);max-width:90ch;margin:0}
   </div>
 </section>
 
+<section id="swatches" class="hidden" role="dialog" aria-modal="true" aria-label="Swatches">
+  <canvas id="wArt" role="img" aria-label="A table"></canvas>
+  <div id="wCard"></div>
+</section>
+
 <script>
 (function(){
 const STORE='dropShoulderCalc.v1';
@@ -371,7 +408,7 @@ const CREDIT=`Based on the methods in <cite>Amy Herzog's Ultimate Sweater Book</
 const DEFAULTS={
   type:'drop', neck:'round', unit:'in', yarn:'worsted', gSts:'', gStsOver:4, gRows:'', gRowsOver:4,
   bust:'', upper:'', setin:'', biceps:'', wrist:'', length:'', sleeve:'', span:'', hip:'', waist:'', waistDown:'',
-  len:'hip', wool:'pine', figure:'f', shape:'straight', hipEase:6, waistEase:9, waistAt:'side', waistStraight:1, bodyStraight:2,
+  len:'hip', wool:'pine', swatch:'', figure:'f', shape:'straight', hipEase:6, waistEase:9, waistAt:'side', waistStraight:1, bodyStraight:2,
   construction:'modified', notch:1, sleeveStart:'armhole', armExtra:2, bicEase:4,
   bustEase:6, split:'even', upperEase:6, wristEase:3, neckW:7,
   shoulderShape:true, round42:true, method:'flat', roundUpper:'divide', roundSleeve:'topdown', steekSts:5,
@@ -593,7 +630,9 @@ function compute(){
 
   // rows
   const round=yoke||S.method==='round', steek=drop&&round&&S.roundUpper==='steek';
-  const steekSts=Math.max(1,parseInt(S.steekSts)||5);
+  const steekSts=Math.max(1,parseInt(S.steekSts)||5), sample=curSwatch();
+  if(sample&&(sample.worked==='round')!==round) o.info.push(`Your swatch was knit ${round?'flat, but this sweater is knit in the round':'in the round, but this sweater is knit flat'}. Your gauge may be different.`);
+  if(sample&&sample.stitch!=='stockinette') o.warn.push(`Your swatch is ${esc(swStitch(sample).toLowerCase())}, but the pattern is written in stockinette. The gauge only fits if you knit the sweater in the swatch's stitch.`);
   if(steek&&S.shoulderShape) o.info.push('Steeked shoulders are joined with a three-needle bind-off, so the two-step bind-off is skipped.');
   const slopeRows=((drop||setIn)&&S.shoulderShape&&!steek)?4:0;
   const T=r2e(length*rpi), ribBr=r2e(L('ribBody')*rpi);
@@ -1059,11 +1098,11 @@ function sleeveTopDown(o){
   return h;
 }
 function pattern(o){
-  const y=YARNS[S.yarn], t=o.type, topDown=t==='drop'&&o.round&&S.roundSleeve==='topdown';
+  const y=YARNS[S.yarn], sample=curSwatch(), t=o.type, topDown=t==='drop'&&o.round&&S.roundSleeve==='topdown';
   const how=t==='yoke'?'Body and sleeves worked in the round from the bottom up, then joined for the yoke.'
     :!o.round?'Worked flat from the bottom up, then seamed.'
     :`Body worked in the round from the bottom up, then ${o.steek?'steeked':'divided at the armholes and worked flat'}. Sleeves ${topDown?'picked up and worked top down':'worked bottom up in the round and sewn in'}.`;
-  let h=`<p>${how}</p><p class="meta">Finished bust ${fmt(o.backW+o.frontW)}, length ${fmt(o.total)}. Gauge ${gaugeTxt(o)} per ${per()} in St st.${y.book&&t==='drop'?` The book uses a ${y.bookNeedle} needle for this weight.`:''}</p>`;
+  let h=`<p>${how}</p><p class="meta">Finished bust ${fmt(o.backW+o.frontW)}, length ${fmt(o.total)}. Gauge ${gaugeTxt(o)} per ${per()}${sample&&sample.stitch!=='stockinette'?'':' in St st'}.${sample?` Swatched in ${esc(swName(sample))}, on ${swNeedle(sample)} needles (${swTool(sample).toLowerCase()}).`:y.book&&t==='drop'?` The book uses a ${y.bookNeedle} needle for this weight.`:''}</p>`;
   if(!o.round){
     h+=flatPiece(o,'Back',o.backSts,false);
     if(o.backSts===o.frontSts&&!o.darts&&!o.vLow) h+=`<h3>Front</h3>`+(t==='raglan'?`<p>Work as for Back, including the raglan decreases.</p>`:'')+upper(o,true,true);
@@ -1241,7 +1280,7 @@ function render(){
     $('#fitCap').textContent=`Finished bust ${fmt(bust)}, ${fmt(Math.abs(ease))} ${ease<0?'smaller':'bigger'} than you. Length ${fmt(o.total)}.`;
   }
   $('#notes').innerHTML=notesHTML();
-  renderSaved();
+  renderSaved(); renderSwatchRow();
   if(!G.on){ drawTypes(); fitAim(); }
 }
 
@@ -1256,8 +1295,8 @@ function usePerson(q){ BODY.forEach(k=>{ S[k]=sizeIn(q,k); }); S.figure=q.figure
 const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderSaved(){
   const list=people(), cur=list.findIndex(isPerson), some=BODY.some(k=>parseFloat(S[k])>0);
-  $('#savedRow').classList.toggle('hidden',!list.length);
-  $('#savedSel').innerHTML=(cur<0?'<option selected disabled>Choose</option>':'')+list.map((q,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(q.name)}</option>`).join('');
+  $('#savedHint').classList.toggle('hidden',!!list.length); $('#savedSel').disabled=!list.length;
+  $('#savedSel').innerHTML=(cur<0?`<option value="" selected disabled>${list.length?'Choose':'No one saved yet'}</option>`:'')+list.map((q,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(q.name)}</option>`).join('');
   $$('[data-save]').forEach(b=>{
     if(!b.firstChild) b.innerHTML='<form class="save"><input type="text" maxlength="40" autocomplete="off" aria-label="Name for these measurements" placeholder="Name"><button class="btn">Save measurements</button><button type="button" class="link" data-forget>Delete</button><p role="status"></p></form>';
     b.classList.toggle('hidden',!some);
@@ -1347,8 +1386,8 @@ function inputsTable(){
     if(el.classList.contains('segrow')){ const b=el.querySelector('button[aria-pressed="true"]'); rowsOut.push([el.querySelector('span').textContent,b?b.textContent:'']); return; }
     if(el.classList.contains('check')){ const i=el.querySelector('input'); rowsOut.push([el.textContent.trim(),i.checked?'Yes':'No']); return; }
     const lab=el.querySelector('label'), inp=el.querySelector('input,select'); if(!lab||!inp) return;
-    const val=inp.tagName==='SELECT'?inp.options[inp.selectedIndex].text:inp.value; if(val==='') return;
-    const u=el.querySelector('.u'); rowsOut.push([lab.textContent,val+(u&&inp.tagName!=='SELECT'?' '+u.textContent:'')]);
+    const val=inp.tagName==='SELECT'?inp.options[inp.selectedIndex].text:inp.value; if(val===''||inp.value==='') return;
+    const u=el.querySelector('.u'); rowsOut.push([inp.id==='savedSel'?'Person':lab.textContent,esc(val)+(u&&inp.tagName!=='SELECT'?' '+u.textContent:'')]);
   });
   return `<table class="t">${rowsOut.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
 }
@@ -1456,7 +1495,7 @@ function artOf(over,worn){
     const [m,a,b]=worn?[alongArm(p,t==='drop'?Math.max(0,e-sw)+3:1,w*1.02),alongArm(p,end*0.6,Math.max((w+cs)/2,bic)+0.1),alongArm(p,end*0.45,-Math.max((w+cs)/2,bic)-0.9)]:[on(ts,out,0.35),on(ts,out,0.7),on(inn,v,0.5)];
     Object.assign(p,{hs:half,mx:m[0],my:m[1],ax:a[0],ay:a[1],ix:b[0],iy:b[1],hr:worn?hh:hh*0.95,dip:worn?0.5:0.15,man:man?1:0}); }
   const lo=L-rib-0.5, hi=p.uy+0.5, wy=Math.max(hi,Math.min(lo,o.hour?at('waistDown'):(lo+hi)/2)), q=(wy-hi)/Math.max(0.1,lo-hi);
-  const c=rgb((WOOLS[s.wool]||WOOLS.madder)[1]), bg=rgb(isDark()?'#24363B':'#DDE9E8');
+  const c=rgb(/^#[0-9a-f]{6}$/i.test(s.wool)?s.wool:(WOOLS[s.wool]||WOOLS.madder)[1]), bg=rgb(isDark()?'#24363B':'#DDE9E8');
   return Object.assign(p,{hb,hh,hw:o.hour?hw:hb+(hh-hb)*q,wy,cf,st:3.9/spi*(worn?0.8:1),gs:spi,gr:rpi,
     bh,wh,hip:hh0,wd,sw,bic,wri,si:at('setin'),up:at('upper')/6,span:isFinite(at('span'))?at('span'):2*e,arm:(bh-sw+1.1)*DX+(at('setin')-2)*DY+at('sleeve'),
     r:c[0],g:c[1],b:c[2],br:bg[0],bg:bg[1],bb:bg[2],
@@ -1517,7 +1556,7 @@ function drawArt(cv,p,opt){
   c.setTransform(dpr,0,0,dpr,0,0); c.globalAlpha=1; c.fillStyle=shade(bg,0); c.fillRect(0,0,W,H);
   if(p.swa>0.01){ c.globalAlpha=p.swa; drawSwatch(c,W,H,p,col,opt); c.globalAlpha=1; if(p.swa>0.99) return; }
   c.save(); c.translate(W/2-p.cx*k,H/2-p.cy*k); c.scale(k,k); c.lineJoin='round';
-  const vis=1-p.swa, rh=p.st*0.76;
+  const vis=1-p.swa, rh=p.st*Math.max(0.5,Math.min(1,p.gs/p.gr)); // stitches as tall as the gauge makes them
   if(p.fig>0.01){ c.globalAlpha=p.fig*vis; drawFigure(c,p); }
   const both=(f,x=c)=>{ [1,-1].forEach(m=>{ x.save(); x.scale(m,1); x.translate(p.ex*2.6,p.ex*1.4); f(); x.restore(); }); };
   const ghost=Math.max((1-p.fab)*p.out,kn<1?0.55:0)*vis;
@@ -1526,7 +1565,7 @@ function drawArt(cv,p,opt){
     if(see){ if(LAYER.width!==cv.width||LAYER.height!==cv.height){ LAYER.width=cv.width; LAYER.height=cv.height; } to=LAYER.getContext('2d'); to.setTransform(1,0,0,1,0,0); to.clearRect(0,0,cv.width,cv.height); to.setTransform(c.getTransform()); to.lineJoin='round'; }
     else c.globalAlpha=p.fab*vis;
     if(opt.thumb) drawPlain(to,p,col,kn,f=>both(f,to),1.3/k); else drawSweater(to,p,col,kn,rh,f=>both(f,to),dpr);
-    if(see){ c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha=p.fab*vis*(1-0.27*p.fig); c.drawImage(LAYER,0,0); c.restore(); }
+    if(see){ c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha=p.fab*vis*(1-0.18*p.fig); c.drawImage(LAYER,0,0); c.restore(); }
   }
   if(ghost>0.01){ c.globalAlpha=ghost; c.strokeStyle=line; c.lineWidth=1.6/k; c.setLineDash([6/k,5/k]); bodyPath(c,p); c.stroke(); both(()=>{ sleevePath(c,p); c.stroke(); }); c.setLineDash([]); }
   if(p.sk>0.01){ // steek cutting lines
@@ -1760,7 +1799,7 @@ const G={on:false,i:0,P:null,to:null,kn:1,tf:1,t:0,raf:0,last:0};
 const gSteps=()=>STEPS.filter(s=>!s.when||s.when());
 const gStep=()=>gSteps()[G.i];
 function gAim(){ // work out the picture for the current question
-  const s=gStep(), worn=!s.cuts&&s.scene!=='swatch', a=artOf(s.wool?{yarn:S.yarn}:s.len?{len:S.len}:undefined,worn); // the yarn question shows that yarn's typical stitches
+  const s=gStep(), worn=!s.cuts&&s.scene!=='swatch', a=artOf(s.wool&&!curSwatch()?{yarn:S.yarn}:s.len?{len:S.len}:undefined,worn); // the yarn question shows that yarn's typical stitches
   if(s.scene==='measure'){ a.fab=0; a.out=['length','sleeve'].includes(s.k)?1:0; } // the sweater's outline helps only with its lengths
   if(s.scene==='swatch') a.swa=1;
   if(!s.cuts) a.sk=a.ex=0; // separate pieces and cutting lines only where the question is about them
@@ -1796,9 +1835,10 @@ function gShow(focus){ // build the panel for the current question
   const sub=typeof s.p==='function'?s.p():s.p, optional=s.opt&&s.opt();
   let h=`<div><h2 tabindex="-1">${s.q}</h2>${sub?`<p>${sub}${optional?' Optional.':''}</p>`:''}`;
   if(s.opts) h+=`<div class="g-opts${s.opts().length===4?' four':''}">${s.opts().map(([a,t,patch],i)=>`<button type="button" data-opt="${i}" aria-pressed="${inUse(patch)}"><canvas aria-hidden="true"></canvas><b>${a}</b><span>${t}</span></button>`).join('')}</div>`;
-  if(s.wool) h+=`<div class="g-wool" role="group" aria-label="Colour, for the picture only"><span>Picture colour</span>${Object.keys(WOOLS).map(w=>`<button type="button" data-wool="${w}" aria-label="${WOOLS[w][0]}" aria-pressed="${S.wool===w}" style="background:${WOOLS[w][1]}"></button>`).join('')}</div>`;
-  if(s.body&&people().length) h+=`<div class="g-saved"><span>Use saved</span>${people().map((q,i)=>`<button type="button" class="btn" data-person="${i}">${esc(q.name)}</button>`).join('')}</div>`;
+  if(s.wool) h+=`<div class="g-wool" role="group" aria-label="Colour, for the picture only"><span>Picture colour</span>${Object.keys(WOOLS).map(w=>`<button type="button" data-wool="${w}" aria-label="${WOOLS[w][0]}" aria-pressed="${S.wool===w}" style="background:${WOOLS[w][1]}"></button>`).join('')}${curSwatch()?`<button type="button" data-wool="${curSwatch().hex}" aria-label="Your swatch" aria-pressed="${S.wool===curSwatch().hex}" style="background:${curSwatch().hex}"></button>`:''}</div>`;
+  if((s.wool||s.scene==='swatch')&&swatches().length) h+=`<div class="g-saved"><span>Use a swatch</span>${swatches().map(q=>`<button type="button" class="btn" data-swatch="${q.id}" aria-pressed="${S.swatch===q.id&&!!curSwatch()}">${esc(swPick(q))}</button>`).join('')}</div>`;
   if(s.k) h+=`<div class="g-num"><input type="number" inputmode="decimal" step="any" min="0" data-key="${s.k}" aria-label="${s.q}"><span class="u">${S.unit}</span></div>`;
+  if(s.body||s.k==='bust') h+=people().length?`<div class="g-saved"><span>Load a person</span>${people().map((q,i)=>`<button type="button" class="btn" data-person="${i}" aria-pressed="${isPerson(q)}">${esc(q.name)}</button>`).join('')}</div>`:s.body?'<div class="g-saved"><span>No one saved yet. You can save these measurements at the end.</span></div>':'';
   if(s.scene==='swatch'){
     ['gStsOver','gRowsOver'].forEach(k=>{ if(!(parseFloat(S[k])>0)) S[k]=inU(4); });
     h+=`<div class="g-num"><label for="gqS">Stitches in ${S.gStsOver} ${S.unit}</label><input id="gqS" type="number" inputmode="decimal" step="any" min="0" data-key="gSts"></div><div class="g-num"><label for="gqR">Rows in ${S.gRowsOver} ${S.unit}</label><input id="gqR" type="number" inputmode="decimal" step="any" min="0" data-key="gRows"></div><p>No swatch yet? <button type="button" class="link" id="gTypical">Use a typical gauge</button> and check it before you cast on.</p>`;
@@ -1842,8 +1882,9 @@ $('#gBack').addEventListener('click',()=>{ G.i--; gShow(true); });
 $('#guide').addEventListener('keydown',e=>{ if(e.key==='Escape') gToggle(false); else if(e.key==='Enter'&&e.target.type==='number'){ e.preventDefault(); gNext(); } });
 $('#gBody').addEventListener('click',e=>{
   const s=gStep(), b=e.target.closest('[data-opt]'), w=e.target.closest('[data-wool]');
-  const q=e.target.closest('[data-person]');
-  if(q){ usePerson(people()[q.dataset.person]); G.i=gSteps().findIndex((x,i)=>i>G.i&&(x.scene==='done'||x.k&&!(parseFloat(S[x.k])>0)&&!(x.opt&&x.opt()))); gShow(true); return; } // on to the first question still blank
+  const q=e.target.closest('[data-person]'), sw=e.target.closest('[data-swatch]');
+  if(sw){ useSwatch(swatches().find(x=>x.id===sw.dataset.swatch)); G.i=gSteps().findIndex(x=>x.scene==='swatch')+1; gShow(true); return; } // a swatch answers both yarn and gauge
+  if(q){ usePerson(people()[q.dataset.person]); G.i=gSteps().findIndex((x,i)=>i>=G.i&&(x.scene==='done'||x.k&&!(parseFloat(S[x.k])>0)&&!(x.opt&&x.opt()))); gShow(true); return; } // on to the first question still blank
   if(b){ const os=s.opts(); Object.assign(S,os[b.dataset.opt][2]); if(s.wool) G.kn=0; $('#gBody .g-msg').textContent=''; }
   else if(w){ S.wool=w.dataset.wool; $$('[data-wool]').forEach(x=>x.setAttribute('aria-pressed',x===w)); }
   else if(e.target.id==='gTypical') $('#fillGauge').click();
@@ -1858,7 +1899,260 @@ document.addEventListener('input',e=>{
 $('#guide .seg').addEventListener('click',()=>{ if(G.on) gShow(false); });
 new ResizeObserver(()=>{ if(G.on){ gDraw(); gThumbs(); } }).observe($('#gStage'));
 new ResizeObserver(()=>{ if(!G.on&&F.P){ drawTypes(); drawArt($('#fitArt'),F.P); } }).observe($('#fitArt'));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>G.on?gShow(false):render());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>G.on?gShow(false):W.on?wDraw():render());
+
+/* ---------- swatch catalogue ----------
+   Each swatch is one record in localStorage. It keeps the unit it was typed in and is converted when shown or used. */
+// Alex's own yarns, offered as choices in the swatch form. hex: measured from shop photos and adjusted by eye; the note at the end of a line is the maker's shade it was taken from. m, g: ball length and weight.
+// look: heather, tweed, brushed (fluffy) or a list of stripe colours with their rows.
+const STASH=[
+  {id:'1',yarn:'Briggs & Little Heritage',colour:'Evergreen',hex:'#3C5559',w:'aran',m:196,g:113,look:'heather',fleck:['#2F7A74','#7A4A58','#2A303B','#7F98A0']}, // Evergreen
+  {id:'11',yarn:'Briggs & Little Heritage',colour:'Light green heather',hex:'#6F8B80',w:'aran',m:196,g:113,look:'heather'}, // Sage, a guess
+  {id:'7',yarn:'DROPS Brushed Alpaca Silk',colour:'Dark green',hex:'#035F56',w:'aran',m:140,g:25,look:'brushed'}, // 11 forest green
+  {id:'6',yarn:'DROPS Big Merino',colour:'Baby pink',hex:'#FBD7D7',w:'aran',m:75,g:50}, // 29
+  {id:'8',yarn:'Filcolana Alva',colour:'Hunter green',hex:'#264140',w:'fingering',m:175,g:25}, // 147
+  {id:'2',yarn:'Filcolana Peruvian Highland Wool',colour:'Orange',hex:'#C94F27',w:'aran',m:100,g:50}, // 215 Carrot
+  {id:'10',yarn:'Filcolana Peruvian Highland Wool',colour:'Dark green',hex:'#203533',w:'aran',m:100,g:50}, // 147
+  {id:'22',yarn:'Filcolana Peruvian Highland Wool',colour:'382 Dark Bordeaux',hex:'#4A2630',w:'aran',m:100,g:50}, // 382
+  {id:'19',yarn:'Gepard Garn Woolia',colour:'866 Dark Fern',hex:'#3F4F3B',w:'dk',m:133,g:50}, // 866
+  {id:'21',yarn:'Haynes Creek Heathers Aran',colour:'137 Boreal',hex:'#46524A',w:'aran',m:180,g:100,look:'heather',fleck:['#2F6E74','#6B5A3A','#232C24','#7A867A']}, // 137
+  {id:'20',yarn:'Illimani Llama II',colour:'Red',hex:'#DB2E2F',w:'bulky',m:100,g:100}, // Red, by eye from a small photo
+  {id:'9',yarn:'Ístex Léttlopi',colour:'Light grey heather',hex:'#B7B6B2',w:'aran',m:100,g:50,look:'heather'}, // 0054; 0056 is darker
+  {id:'4',yarn:'Jamieson & Smith 2ply Jumper Weight',colour:'White',hex:'#EEEEEA',w:'fingering',m:105,g:25}, // 1
+  {id:'5',yarn:'Jamieson & Smith 2ply Jumper Weight',colour:'Red',hex:'#DB2F36',w:'fingering',m:105,g:25}, // 93; 1403 is deeper
+  {id:'17',yarn:'Lang Yarns Super Soxx Color 6-ply',colour:'Hot cocoa',hex:'#968474',w:'dk',m:390,g:150,look:[['#54392A',9],['#ABA9A0',6],['#54392A',3],['#CFC5B4',3],['#825E48',2],['#ABA9A0',6],['#825E48',4],['#ABA9A0',6],['#54392A',4],['#825E48',6]]}, // 910.0434, a guess
+  {id:'13',yarn:'MAJO GARN Tweed Supreme',colour:'506 Denim',hex:'#36406B',w:'fingering',m:350,g:50,look:'tweed',fleck:['#4F6FB8','#8A6A3A','#A9B2D0']}, // 506
+  {id:'14',yarn:'Rauma Fivel',colour:'Light bluish grey',hex:'#AEB6BD',w:'aran',m:100,g:50,look:'heather'}, // 18
+  {id:'15',yarn:'Rauma Fivel',colour:'Burgundy',hex:'#552A2D',w:'aran',m:100,g:50}, // 06
+  {id:'16',yarn:'Rauma Fivel',colour:'Rusty dark red-orange',hex:'#74352F',w:'aran',m:100,g:50}, // 401
+  {id:'18',yarn:'Rauma Fivel',colour:'Pale straw yellow',hex:'#D9D3B1',w:'aran',m:100,g:50}, // 01; 08 is more khaki
+  {id:'3',yarn:'Sandnes Garn Peer Gynt',colour:'Orange',hex:'#F85339',w:'dk',m:91,g:50}, // 3819 Spicy Orange
+  {id:'12',yarn:'Unbranded alpaca, super bulky',colour:'Grey heather',hex:'#8D8B89',w:'bulky',look:'heather'} // no label, a guess
+];
+const SWATCHES='sweaterCalc.swatches';
+const STITCHES={stockinette:'Stockinette',reverse:'Reverse stockinette',garter:'Garter',seed:'Seed',moss:'Moss',rib1:'1×1 rib',rib2:'2×2 rib',cable:'Cables',lace:'Lace',other:'Other'};
+const NEEDLES={2:'0',2.25:'1',2.5:'1½',2.75:'2',3:'2½',3.25:'3',3.5:'4',3.75:'5',4:'6',4.5:'7',5:'8',5.5:'9',6:'10',6.5:'10½',7:'',8:'11',9:'13',10:'15',12:'17'};
+const BORDERS={garter:'Garter, slipped edges',none:'None'}; // 3 garter rows at each end; each side has 2 garter stitches and a slipped edge stitch
+const TIPS={circular:'Circular',straight:'Straight',dpn:'Double-pointed'}, TIPMAT={bamboo:['Bamboo','#D8B47A'],wood:['Wood','#8A5530'],metal:['Metal','#B4BCC1'],plastic:['Plastic or carbon','#454C52']};
+function swatches(){ try{ const l=JSON.parse(localStorage.getItem(SWATCHES)); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
+function setSwatches(list){ try{ localStorage.setItem(SWATCHES,JSON.stringify(list)); return true; }catch(e){ return false; } }
+const inchOf=(q,k)=>parseFloat(q[k])/(q.unit==='cm'?2.54:1);
+const swName=q=>[q.yarn,q.colour].filter(Boolean).join(', ')||'Unnamed yarn';
+const swPick=q=>`${[q.colour,q.yarn].filter(Boolean).join(', ')}, ${q.needle} mm`; // colour first, because menus cut off the end
+const swStitch=q=>q.stitch==='other'?(q.other||'Other stitch'):STITCHES[q.stitch];
+const swNeedle=q=>`${q.needle} mm${NEEDLES[q.needle]?` (US ${NEEDLES[q.needle]})`:''}`;
+const swTool=q=>`${TIPS[q.nType]}, ${TIPMAT[q.nMat][0].toLowerCase()}`;
+// What using a swatch changes on the sweater form: gauge, yarn, picture colour and the numbers for the yarn estimate.
+function swatchPatch(q){
+  const y=STASH.find(s=>s.id===q.stash), len=y&&y.m;
+  return {swatch:q.id,yarn:q.weight,gSts:+q.sts,gStsOver:sizeIn(q,'stsOver'),gRows:+q.rows,gRowsOver:sizeIn(q,'rowsOver'),wool:q.hex,
+    swW:sizeIn(q,'w'),swH:sizeIn(q,'h'),swG:q.grams===''?'':+q.grams,ballG:len?y.g:'',ballLen:len?(S.unit==='cm'?len:Math.round(len/0.9144)):''};
+}
+// The swatch the sweater is using, until its gauge is changed by hand.
+function curSwatch(){
+  if(!S.swatch) return null;
+  const q=swatches().find(x=>x.id===S.swatch); if(!q) return null;
+  const same=(n,over,a,b)=>Math.abs(parseFloat(S[n])/toIn(over)/(q[a]/inchOf(q,b))-1)<0.01;
+  return same('gSts','gStsOver','sts','stsOver')&&same('gRows','gRowsOver','rows','rowsOver')?q:null;
+}
+function useSwatch(q){ Object.assign(S,swatchPatch(q)); save(); render(); }
+function renderSwatchRow(){
+  const list=swatches(), cur=curSwatch();
+  $('#swRow').classList.toggle('hidden',!list.length);
+  $('#swSel').innerHTML=(cur?'':'<option value="" selected disabled>Choose</option>')+list.map(q=>`<option value="${q.id}"${cur&&cur.id===q.id?' selected':''}>${esc(swPick(q))}</option>`).join('');
+}
+
+/* the swatch, drawn stitch by stitch at its real gauge */
+const speck=(a,b,s)=>{ const x=Math.sin(a*127.1+b*311.7+s*74.7)*43758.5453; return x-Math.floor(x); }; // the same "random" number every time
+function isPurl(st,i,j,n){ return st==='cable'&&i>=n-n%10|| st==='reverse'||st==='seed'&&(i+j)%2===1||st==='moss'&&(i+(j>>1))%2===1||st==='rib1'&&i%2===1||st==='rib2'&&i%4>1||st==='cable'&&(i%10<2||i%10>7); }
+function drawFabric(c,q,k){ // draws with 0,0 at the top left corner; k is pixels per inch
+  const n=Math.max(4,Math.min(160,Math.round(inchOf(q,'w')*q.sts/inchOf(q,'stsOver')))), R=Math.max(4,Math.min(220,Math.round(inchOf(q,'h')*q.rows/inchOf(q,'rowsOver'))));
+  const W=inchOf(q,'w')*k, H=inchOf(q,'h')*k, w=W/n, h=H/R, y0=STASH.find(s=>s.id===q.stash), look=y0&&y0.look, own=rgb(q.hex), sd=parseInt(String(q.id).slice(-4),36)||1;
+  const bands=Array.isArray(look)&&q.hex===y0.hex?look.map(([x,rows])=>[rgb(x),rows]):null, cycle=bands?bands.reduce((t,b)=>t+b[1],0):0;
+  const rowCol=j=>{ if(!bands) return own; let r=j%cycle; for(const [x,rows] of bands){ if(r<rows) return x; r-=rows; } return own; };
+  const bd=q.border==='garter'&&n>12&&R>12?3:0, n2=n-2*bd; // everything inside the border is in the swatch's own stitch
+  const vary=look==='heather'?0.1:look==='tweed'?0.12:0.05;
+  c.lineCap='round'; c.lineJoin='round';
+  c.fillStyle=shade(own,-0.5); c.beginPath(); c.roundRect(w*0.3,h*0.3,W-w*0.6,H-h*0.5,w*0.3); c.fill();
+  const wx=(x,y)=>x+w*0.2*Math.sin(y/k*1.7+sd)+w*0.12*Math.sin(y/h*2.1), wy=(x,y)=>y+h*0.22*Math.sin(x/k*1.3+sd*2); // knitting is never perfectly straight
+  const line=(p,lw,col)=>{ c.beginPath(); c.moveTo(wx(p[0],p[1]),wy(p[0],p[1])); c.quadraticCurveTo(wx(p[2],p[3]),wy(p[2],p[3]),wx(p[4],p[5]),wy(p[4],p[5])); c.lineWidth=lw; c.strokeStyle=col; c.stroke(); };
+  const yarn=(pts,t,col,f)=>{ line(pts,t*1.28,shade(col,-0.42)); line(pts,t,shade(col,f)); const o=t*0.16; line(pts.map(v=>v-o),t*0.34,shade(col,Math.min(0.6,f+0.14))); };
+  const knit=(x,y,col,f,tall=1)=>{ const t=Math.min(w*0.46,h*0.62); yarn([x-w*0.34,y-h*tall*0.5,x-w*0.3,y+h*tall*0.12,x-w*0.07,y+h*tall*0.52],t,col,f+0.03); yarn([x+w*0.34,y-h*tall*0.5,x+w*0.3,y+h*tall*0.12,x+w*0.07,y+h*tall*0.52],t,col,f-0.05); };
+  const purl=(x,y,col,f)=>{ const t=Math.min(w*0.44,h*0.52); line([x-w*0.42,y+h*0.42,x,y+h*0.62,x+w*0.42,y+h*0.42],t*0.8,shade(col,-0.3)); yarn([x-w*0.46,y+h*0.14,x,y-h*0.52,x+w*0.46,y+h*0.14],t,col,f); };
+  for(let j=0;j<R;j++){ // from the cast-on edge up
+    const y=H-(j+0.5)*h, col=rowCol(j);
+    const tone=i=>(speck(i,j,sd)-0.5)*vary*2+(look==='heather'?(speck(i*3,j*7,sd)-0.5)*0.12:0);
+    const inside=j>=bd&&j<R-bd;
+    for(let i=0;i<n;i++){
+      const x=(i+0.5)*w, own=inside&&i>=bd&&i<n-bd;
+      if(bd&&(i===0||i===n-1)){ if(j%2===0) j<R-1?knit(x,y-h*0.5,col,tone(i)+0.04,2):knit(x,y,col,tone(i)+0.04); } // a slipped stitch is two rows tall
+      else if(own?q.stitch==='garter':bd){ if(j%2) knit(x,y,col,tone(i)-0.16); else purl(x,y,col,tone(i)-0.03); }
+      else if(isPurl(q.stitch,i-bd,j,n2)) purl(x,y,col,tone(i)-0.03);
+      else if(q.stitch!=='cable') knit(x,y,col,tone(i));
+    }
+    if(q.stitch==='cable'&&inside) for(let b=bd;b+10<=n-bd;b+=10){ // two groups of 3 stitches that swap sides every 8 rows
+      const d=1.5*Math.max(-1,Math.min(1,1.9*Math.cos(Math.PI*(j%16)/8))), first=j%16<8, group=(m,z)=>{ for(let e=-1;e<=1;e++) knit((b+5+m*d+e)*w,y,col,tone(b+e+m*2)+z); };
+      group(first?1:-1,-0.12); group(first?-1:1,0.03);
+    }
+  }
+  if(q.stitch==='lace'){ c.save(); c.globalCompositeOperation='destination-out'; for(let j=bd+4;j<R-bd-3;j+=4) for(let i=bd+3+((j-bd)%8?0:3);i<n-bd-2;i+=6){ c.beginPath(); { const x=(i+0.5)*w, y=H-(j+0.5)*h; c.ellipse(wx(x,y),wy(x,y),w*0.42,h*0.62,0,0,7); } c.fill(); } c.restore(); }
+  for(const [y,top] of [[h*0.05,1],[H-h*0.1,0]]) for(let i=0;i<n;i++){ const x=(i+0.5)*w; yarn([x-w*0.45,y+h*0.12,x,y-h*0.3,x+w*0.45,y+h*0.12],Math.min(w,h)*0.42,rowCol(top?R-1:0),-0.02); } // bind-off and cast-on edges
+  if(look==='tweed'){ const fleck=y0.fleck||['#F1EBDD','#1F2A36','#B98B4E']; for(let i=0;i<n*R*0.05;i++){ c.fillStyle=fleck[i%3]; c.globalAlpha=0.75; c.beginPath(); c.ellipse(speck(i,1,sd)*W,speck(i,2,sd)*H,w*0.16,w*0.1,speck(i,3,sd)*3,0,7); c.fill(); } c.globalAlpha=1; }
+  if(look==='heather'||look==='brushed'){ // loose fibres; a brushed yarn has more and longer ones, also past the edges
+    const fluffy=look==='brushed', N=(fluffy?2.4:2.6)*n*R, len=w*(fluffy?1.6:0.6), out=fluffy?w*0.8:0; c.lineWidth=Math.max(0.5,w*0.035);
+    for(let i=0;i<N;i++){ const x=-out+speck(i,5,sd)*(W+2*out), y=-out+speck(i,6,sd)*(H+2*out), a=speck(i,7,sd)*6.28, l=len*(0.4+speck(i,8,sd)); c.globalAlpha=fluffy?0.3:0.4; c.strokeStyle=y0.fleck&&i%2?y0.fleck[(i>>1)%y0.fleck.length]:shade(own,speck(i,9,sd)>0.45?0.42:-0.4); c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+Math.cos(a)*l*0.5+l*0.15,y+Math.sin(a)*l*0.5,x+Math.cos(a+0.5)*l,y+Math.sin(a+0.5)*l); c.stroke(); } c.globalAlpha=1; }
+}
+function drawNeedle(c,x,y,a,len,t,hex,cap,both){ // one needle, t thick, with its tip at x,y, pointing in direction a
+  const col=rgb(hex), g=c.createLinearGradient(0,-t/2,0,t/2); [[0,-0.25],[0.3,0.4],[0.55,0],[1,-0.45]].forEach(([p,f])=>g.addColorStop(p,shade(col,f)));
+  const tip=Math.min(len*0.2,t*3.2); c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(-tip*0.35,-t*0.42,-tip,-t/2);
+  if(both){ c.lineTo(-len+tip,-t/2); c.quadraticCurveTo(-len+tip*0.35,-t*0.42,-len,0); c.quadraticCurveTo(-len+tip*0.35,t*0.42,-len+tip,t/2); } else { c.lineTo(-len,-t/2); c.lineTo(-len,t/2); }
+  c.lineTo(-tip,t/2); c.quadraticCurveTo(-tip*0.35,t*0.42,0,0); c.closePath(); c.fillStyle=g; c.fill();
+  if(cap){ c.fillStyle=shade(col,-0.3); c.beginPath(); c.roundRect(-len-t*0.7,-t*0.95,t*0.8,t*1.9,t*0.3); c.fill(); } c.restore();
+}
+function drawTable(c,W,H,k){ // plain boards seen from above
+  const dark=isDark(), wood=rgb(dark?'#4B3A2D':'#C3A580'), board=k*5.6; c.fillStyle=shade(wood,0); c.fillRect(0,0,W,H);
+  for(let b=0,y=-board*0.35;y<H;b++,y+=board){
+    c.save(); c.beginPath(); c.rect(0,y,W,board); c.clip(); c.fillStyle=shade(wood,(speck(b,1,3)-0.5)*0.13); c.fillRect(0,y,W,board);
+    for(let i=0;i<46;i++){ // grain
+      const v=y+speck(i,b,5)*board, d=(speck(i,b,6)-0.5)*k*0.5, x=(speck(i,b,8)-0.3)*W, l=W*(0.3+speck(i,b,9)); c.globalAlpha=0.05+speck(i,b,7)*0.13; c.strokeStyle=shade(wood,i%4?-0.45:0.35); c.lineWidth=Math.max(0.6,k*0.02*(0.4+speck(i,b,4)*1.6)); c.beginPath(); c.moveTo(x,v); c.bezierCurveTo(x+l*0.3,v+d,x+l*0.6,v-d,x+l,v+d*0.4); c.stroke(); }
+    c.globalAlpha=0.5; c.fillStyle=shade(wood,-0.6); c.fillRect(0,y,W,Math.max(1,k*0.025)); c.globalAlpha=0.25; c.fillStyle=shade(wood,0.6); c.fillRect(0,y+Math.max(1,k*0.025),W,1); c.restore();
+  }
+  const g=c.createRadialGradient(W*0.3,H*0.2,0,W*0.3,H*0.2,Math.hypot(W,H)); g.addColorStop(0,'rgba(255,248,232,0.16)'); g.addColorStop(0.5,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(20,10,0,0.28)'); c.fillStyle=g; c.fillRect(0,0,W,H);
+}
+const layer=(W,H,dpr,draw)=>{ const v=document.createElement('canvas'); v.width=Math.round(W*dpr); v.height=Math.round(H*dpr); const c=v.getContext('2d'); c.scale(dpr,dpr); draw(c); return v; };
+// Every swatch is drawn to one scale, so a small swatch looks smaller. Only a very large one is shrunk to fit.
+function layOut(q,W,H,area){ // the swatch and its needles, on a see-through layer
+  const dpr=Math.min(2,window.devicePixelRatio||1), w=inchOf(q,'w'), h=inchOf(q,'h'), k=Math.min(area.w/Math.max(9.4,w+3.6),area.h/Math.max(7.4,h+1.4)), tilt=(speck(parseInt(q.id,36)%997||3,2,1)-0.5)*0.05;
+  const cx=area.x+area.w/2-k*1.1, cy=area.y+area.h/2, t=Math.max(2.5,q.needle/25.4*k), hex=TIPMAT[q.nMat][1];
+  return layer(W,H,dpr,c=>{
+    const drop=(s,f)=>{ c.save(); c.shadowColor='rgba(30,16,4,0.45)'; c.shadowBlur=s*dpr; c.shadowOffsetX=s*0.25*dpr; c.shadowOffsetY=s*0.45*dpr; f(); c.restore(); };
+    const nx=cx+k*(w/2+0.75), ny=cy-k*Math.min(3,h/2+0.1);
+    if(q.nType==='circular') drop(5,()=>{ const L=k*4.4, a=-1.5, b=-1.74, x2=nx+k*0.95, y2=ny+k*0.45, e=(x,y,r)=>[x-Math.cos(r)*L,y-Math.sin(r)*L], [ax,ay]=e(nx,ny,a), [bx,by]=e(x2,y2,b);
+      c.strokeStyle='#5B6E78'; c.lineWidth=Math.max(1.6,k*0.05); c.beginPath(); c.moveTo(ax,ay); c.bezierCurveTo(ax-k*0.3,ay+k*2.6,bx+k*0.6,by+k*2.4,bx,by); c.stroke(); drawNeedle(c,nx,ny,a,L,t,hex); drawNeedle(c,x2,y2,b,L,t,hex); });
+    else if(q.nType==='straight'){ drop(5,()=>drawNeedle(c,nx,ny,-1.53,k*9,t,hex,true)); drop(5,()=>drawNeedle(c,nx+k*0.75,ny+k*0.3,-1.66,k*9,t,hex,true)); }
+    else for(let i=0;i<4;i++) drop(4,()=>drawNeedle(c,nx+i*Math.max(k*0.4,t*1.5),ny+k*(0.1+speck(i,2,4)*0.35),-1.57+(speck(i,3,4)-0.5)*0.09,k*Math.min(6,Math.max(5,h)),t,hex,false,true));
+    const pad=k*0.5, cloth=layer(w*k+2*pad,h*k+2*pad,dpr,x=>{ x.translate(pad,pad); drawFabric(x,q,k); });
+    c.translate(cx,cy); c.rotate(tilt);
+    // the yarn tail at the cast-on corner
+    drop(3,()=>{ const u=Math.max(1.6,k*inchOf(q,'stsOver')/q.sts*0.36), path=()=>{ c.beginPath(); c.moveTo(-w*k/2+u,h*k/2-u); c.bezierCurveTo(-w*k/2-k*0.5,h*k/2+k*0.15,-w*k/2-k*0.1,h*k/2+k*0.7,-w*k/2+k*0.9,h*k/2+k*0.4); }; c.lineCap='round'; path(); c.lineWidth=u*1.25; c.strokeStyle=shade(rgb(q.hex),-0.4); c.stroke(); path(); c.lineWidth=u; c.strokeStyle=shade(rgb(q.hex),0.03); c.stroke(); });
+    drop(9,()=>c.drawImage(cloth,-w*k/2-pad,-h*k/2-pad,w*k+2*pad,h*k+2*pad));
+  });
+}
+
+/* the swatch pages */
+const W={on:false,i:0,draft:null,art:null,old:null,dir:1,f:1,raf:0,table:null,key:''};
+const wList=()=>swatches();
+function wToggle(on,msg){
+  W.on=on; $('#swatches').classList.toggle('hidden',!on); $$('body > header, body > .wrap, body > footer').forEach(e=>{ e.inert=on; }); document.body.style.overflow=on?'hidden':'';
+  if(on){ const cur=curSwatch(); W.draft=null; W.old=null; W.key=''; if(cur) W.i=wList().findIndex(q=>q.id===cur.id); wShow(); $('#wCard h2').focus({preventScroll:true}); }
+  else { cancelAnimationFrame(W.raf); W.raf=0; W.draft=W.art=W.old=null; render(); $('#swBtn').focus(); if(msg) $('#dlMsg').textContent=msg; }
+}
+// A half-filled form is drawn with stand-in numbers.
+function wFill(q){
+  const y=YARNS[q.weight], g=y.book||y.start, u=q.unit==='cm'?2.54:1, ok=(v,lo,hi,d)=>v>=lo&&v<=hi?+v:d, x={...q};
+  x.stsOver=ok(q.stsOver,0.5*u,20*u,4*u); x.rowsOver=ok(q.rowsOver,0.5*u,20*u,4*u); x.w=ok(q.w,1*u,24*u,5*u); x.h=ok(q.h,1*u,24*u,5*u);
+  const per=(n,over,d)=>{ const s=n/(x[over]/u); return s>=1&&s<=20?+n:d/4*x[over]/u; };
+  x.sts=per(q.sts,'stsOver',g[0]); x.rows=per(q.rows,'rowsOver',g[1]); return x;
+}
+function wDraw(){
+  const cv=$('#wArt'), w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1), q=W.draft||wList()[W.i], card=$('#wCard').getBoundingClientRect(), side=card.top<h*0.4&&card.left>w*0.3;
+  const area=side?{x:16,y:0,w:card.left-32,h}:{x:8,y:0,w:w-16,h}, key=[w,h,area.w,isDark(),JSON.stringify(q)].join();
+  if(W.size!==w+'x'+h+isDark()){ W.size=w+'x'+h+isDark(); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); W.table=layer(w,h,dpr,c=>drawTable(c,w,h,Math.min(area.w/9.4,h/7.4))); W.old=null; }
+  if(key!==W.key){ W.key=key; W.art=q?layOut(wFill(q),w,h,area):null; }
+  const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.drawImage(W.table,0,0);
+  const e=1-Math.pow(1-W.f,3), far=area.w*1.15*dpr; c.save(); c.beginPath(); c.rect(0,0,side?card.left*dpr:cv.width,cv.height); if(W.f<1) c.clip();
+  if(W.old&&W.f<1) c.drawImage(W.old,-W.dir*e*far,0);
+  if(W.art) c.drawImage(W.art,W.f<1?W.dir*(1-e)*far:0,0); c.restore();
+}
+function wTick(now){ W.raf=0; if(!W.on) return; W.f=Math.min(1,W.f+Math.min(50,now-W.last)/420); W.last=now; wDraw(); if(W.f<1) W.raf=requestAnimationFrame(wTick); else W.old=null; }
+function wGo(d){
+  const n=wList().length; if(n<2||W.draft) return;
+  W.old=W.art; W.dir=d; W.i=(W.i+d+n)%n; W.f=calm.matches?1:0; wShow();
+  if(W.f<1&&!W.raf){ W.last=performance.now(); W.raf=requestAnimationFrame(wTick); }
+}
+const wOpts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${t}</option>`).join('');
+function wShow(focus){
+  const list=wList(), card=$('#wCard'); W.i=Math.max(0,Math.min(list.length-1,W.i));
+  if(W.draft) card.innerHTML=wForm(W.draft,list.some(q=>q.id===W.draft.id));
+  else if(!list.length) card.innerHTML=`<div class="w-top"><span></span><button type="button" class="link" data-w="close">Close</button></div><h2 tabindex="-1">No swatches yet</h2><p>Add one to keep its gauge, yarn and needles, and use it for a sweater.</p><div class="btns"><button type="button" class="btn primary" data-w="add">Add a swatch</button></div>`;
+  else {
+    const q=list[W.i], cur=curSwatch(), used=cur&&cur.id===q.id, u=x=>fmtSw(inchOf(q,x)), rows=[['Size',`${u('w').replace(/ \w+$/,'')} × ${u('h')}`],['Stitch',esc(swStitch(q))],['Border',BORDERS[q.border]||'None'],['Knit',q.worked==='round'?'In the round':'Flat'],['Needle size',swNeedle(q)],['Needles',swTool(q)],...(q.grams>0?[['Weight',q.grams+' g']]:[])];
+    const m=S.unit==='cm'?10/2.54:4, per4=(a,b)=>+(q[a]/inchOf(q,b)*m).toFixed(1);
+    card.innerHTML=`<div class="w-top"><button type="button" class="link" data-w="add">Add a swatch</button><button type="button" class="link" data-w="close">Close</button></div>
+<h2 tabindex="-1">${esc(q.yarn||'Unnamed yarn')}</h2>${q.colour?`<p>${esc(q.colour)}</p>`:''}
+<div class="w-gauge"><b>${per4('sts','stsOver')}</b> sts <b>${per4('rows','rowsOver')}</b> rows<span>in ${per()}</span></div>
+<dl>${rows.map(([a,b])=>`<div><dt>${a}</dt><i class="lead"></i><dd>${b}</dd></div>`).join('')}</dl>
+<div class="btns"><button type="button" class="btn primary" data-w="use">${used?'Back to the sweater':'Use for sweater'}</button><button type="button" class="btn" data-w="edit">Edit</button></div>
+${list.length>1?`<div class="w-nav"><button type="button" class="btn" data-w="prev">Previous</button><span aria-live="polite">${W.i+1} of ${list.length}</span><button type="button" class="btn" data-w="next">Next</button></div>`:''}`;
+    $('#wArt').setAttribute('aria-label',`${swName(q)} swatch in ${swStitch(q).toLowerCase()}, lying on a table`);
+  }
+  if(focus){ const f=typeof focus==='string'&&card.querySelector(focus); (f||card.querySelector('h2')).focus({preventScroll:!f}); }
+  wDraw();
+}
+// Swatches are small, so they are shown to the nearest ⅛ in or 0.1 cm.
+const fmtSw=x=>S.unit==='cm'?+(x*2.54).toFixed(1)+' cm':(()=>{ const e=Math.round(x*8), w=Math.floor(e/8), f=['','⅛','¼','⅜','½','⅝','¾','⅞'][e%8]; return (w||!f?w:'')+f+' in'; })();
+function wForm(q,old){
+  const num=(k,label,unit=q.unit)=>`<input type="number" inputmode="decimal" step="any" min="0" name="${k}" value="${q[k]}" aria-label="${label}">${unit?`<span class="u">${unit}</span>`:''}`;
+  const row=(k,label,html)=>`<div class="row"><label for="w-${k}">${label}</label>${html}</div>`, sel=(k,label,o)=>row(k,label,`<select id="w-${k}" name="${k}">${wOpts(o,q[k])}</select>`), text=(k,label)=>row(k,label,`<input type="text" id="w-${k}" name="${k}" maxlength="60" autocomplete="off" value="${esc(q[k])}">`);
+  const yarns=`<option value="" disabled${q.stash===''?' selected':''}>Choose</option>`+[...new Set(STASH.map(y=>y.yarn))].map(n=>`<optgroup label="${esc(n)}">${STASH.filter(y=>y.yarn===n).map(y=>`<option value="${y.id}"${y.id===q.stash?' selected':''}>${esc(y.colour)}</option>`).join('')}</optgroup>`).join('')+`<option value="own"${q.stash==='own'?' selected':''}>Another yarn</option>`;
+  return `<div class="w-top"><h2 tabindex="-1">${old?'Edit swatch':'New swatch'}</h2><button type="button" class="link" data-w="cancel">Cancel</button></div><form id="wForm" novalidate>
+${row('stash','Yarn',`<select id="w-stash" name="stash">${yarns}</select>${STASH.some(y=>y.id===q.stash)?`<span class="hint">${esc(q.yarn)}</span>`:''}`)}
+${q.stash==='own'?text('yarn','Yarn name')+text('colour','Colour name')+sel('weight','Yarn weight',Object.fromEntries(Object.keys(YARNS).map(y=>[y,y==='dk'?'DK':y[0].toUpperCase()+y.slice(1)]))):''}
+${row('hex','Picture colour',`<input type="color" id="w-hex" name="hex" value="${q.hex}">`)}
+<div class="row"><span>Size</span><div class="num">${num('w','Swatch width','')}<span>×</span>${num('h','Swatch height')}</div><span class="hint">Width × height of the whole swatch, washed and dried</span></div>
+<div class="gauge">${num('sts','Stitches counted','')}<span>sts over</span>${num('stsOver','Width measured')}${num('rows','Rows counted','')}<span>rows over</span>${num('rowsOver','Height measured')}</div>
+${sel('stitch','Stitch',STITCHES)}${q.stitch==='other'?text('other','Stitch name'):''}
+${sel('border','Border',BORDERS)}${sel('worked','Knit',{flat:'Flat',round:'In the round'})}
+${row('needle','Needle size',`<select id="w-needle" name="needle">${Object.keys(NEEDLES).map(Number).sort((a,b)=>a-b).map(n=>`<option value="${n}"${n===+q.needle?' selected':''}>${swNeedle({needle:n})}</option>`).join('')}</select>`)}
+${sel('nType','Needles',TIPS)}${sel('nMat','Made of',Object.fromEntries(Object.entries(TIPMAT).map(([k,v])=>[k,v[0]])))}
+<div class="row"><label for="w-grams">Weight</label><div class="num"><input type="number" inputmode="decimal" step="any" min="0" id="w-grams" name="grams" value="${q.grams}"><span class="u">g</span></div><span class="hint">Optional. Gives a better yarn estimate</span></div>
+<p class="g-msg" role="status"></p><div class="btns"><button class="btn primary">Save swatch</button>${old?'<button type="button" class="link" data-w="delete">Delete</button>':''}</div></form>`;
+}
+function wNew(){ const d=S.unit==='cm'?10:4; return {id:Date.now().toString(36),stash:'',yarn:'',colour:'',weight:S.yarn,hex:'#B9B2A3',unit:S.unit,w:'',h:'',sts:'',stsOver:d,rows:'',rowsOver:d,stitch:'stockinette',other:'',border:'garter',worked:'flat',needle:5,nType:'circular',nMat:'bamboo',grams:''}; }
+function swatchError(q){ // the first thing wrong with a swatch, as [field, message]
+  const u=q.unit==='cm'?2.54:1, bad=(k,lo,hi)=>!(q[k]>=lo&&q[k]<=hi);
+  if(!q.stash) return ['stash','Choose a yarn.'];
+  if(q.stash==='own'&&!q.yarn.trim()) return ['yarn','Type the yarn\'s name.'];
+  for(const k of ['w','h']) if(bad(k,u,24*u)) return [k,`Enter the swatch size, between ${inCm('1 and 24','2.5 and 61')}.`];
+  for(const [n,over,what] of [['sts','stsOver','stitches'],['rows','rowsOver','rows']]){ if(!(q[n]>0)) return [n,`Enter the ${what} you counted.`]; if(!(q[over]>0)) return [over,'Enter the length you counted over.']; const g=q[n]/(q[over]/u); if(g<1||g>20) return [n,`That gauge doesn't look right. Check the ${what} and the length you counted over.`]; }
+  return null;
+}
+$('#swBtn').addEventListener('click',()=>wToggle(true));
+$('#swSel').addEventListener('change',e=>{ const q=swatches().find(x=>x.id===e.target.value); if(q) useSwatch(q); });
+$('#swatches').addEventListener('click',e=>{
+  const b=e.target.closest('[data-w]'); if(!b) return; const act=b.dataset.w, list=wList(), q=list[W.i];
+  if(act==='close') wToggle(false);
+  else if(act==='add'){ W.draft=wNew(); wShow('#w-stash'); }
+  else if(act==='edit'){ W.draft={...q}; if(q.unit!==S.unit){ ['w','h','stsOver','rowsOver'].forEach(k=>{ W.draft[k]=sizeIn(q,k); }); W.draft.unit=S.unit; } wShow(true); }
+  else if(act==='cancel'){ W.draft=null; wShow(true); }
+  else if(act==='prev'||act==='next'){ wGo(act==='next'?1:-1); $(`#wCard [data-w="${act}"]`).focus(); }
+  else if(act==='use'){ if(b.textContent==='Use for sweater') useSwatch(q); wToggle(false); $('.tabs [data-tab="fit"]').click(); }
+  else if(act==='delete'){
+    if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Really delete this swatch?'; return; } // the second press deletes
+    if(!setSwatches(list.filter(x=>x.id!==W.draft.id))){ $('#wForm .g-msg').textContent='This browser won\'t let the page save.'; return; }
+    W.draft=null; wShow(true);
+  }
+});
+$('#swatches').addEventListener('input',e=>{
+  const k=e.target.name; if(!W.draft||!k) return; const q=W.draft; q[k]=e.target.value; $('#wForm .g-msg').textContent='';
+  if(k==='stash'){ const y=STASH.find(s=>s.id===q.stash); Object.assign(q,y?{yarn:y.yarn,colour:y.colour,weight:y.w,hex:y.hex}:{yarn:'',colour:''}); }
+  if(k==='stash'||k==='stitch') wShow('#w-'+k); else wDraw();
+});
+$('#swatches').addEventListener('submit',e=>{
+  e.preventDefault(); const q=W.draft, msg=$('#wForm .g-msg'), bad=swatchError(q);
+  if(bad){ msg.textContent=bad[1]; $(`#wForm [name="${bad[0]}"]`).focus(); return; }
+  ['w','h','sts','stsOver','rows','rowsOver','needle'].forEach(k=>{ q[k]=+q[k]; }); ['yarn','colour','other'].forEach(k=>{ q[k]=q[k].trim(); }); if(!(q.grams>0)) q.grams='';
+  const list=wList(), i=list.findIndex(x=>x.id===q.id), cur=curSwatch(), used=cur&&cur.id===q.id; if(i<0) list.push(q); else list[i]=q;
+  if(!setSwatches(list)){ msg.textContent='This browser won\'t let the page save.'; return; }
+  W.i=i<0?list.length-1:i; W.draft=null; if(used) useSwatch(q); wShow(true); // a sweater already using this swatch follows the change
+});
+$('#swatches').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if(W.draft){ W.draft=null; wShow(true); } else wToggle(false); }
+  else if(!W.draft&&(e.key==='ArrowRight'||e.key==='ArrowLeft')) wGo(e.key==='ArrowRight'?1:-1);
+});
+{ let x0=null; const cv=$('#wArt'); cv.addEventListener('pointerdown',e=>{ x0=e.clientX; }); cv.addEventListener('pointerup',e=>{ if(x0!==null&&Math.abs(e.clientX-x0)>40) wGo(e.clientX<x0?1:-1); x0=null; }); cv.addEventListener('pointercancel',()=>{ x0=null; }); } // swipe
+new ResizeObserver(()=>{ if(W.on) wDraw(); }).observe($('#wArt'));
 
 /* ---------- automatic checks: open the page with #test at the end of the address ---------- */
 function runChecks(){
@@ -1883,6 +2177,12 @@ function runChecks(){
     o=use({bust:40,wrist:6.5,span:''}); const saved={unit:S.unit,figure:S.figure}; BODY.forEach(k=>{ saved[k]=S[k]; }); convertUnits('cm'); S.unit='cm';
     is('Saved measurements match after changing units',[isPerson(saved),sizeIn(saved,'bust')],[true,101.6]);
     use({gSts:'',gRows:''}); convertUnits('cm'); is('Blank gauge in cm is over 10',[S.gStsOver,S.gRowsOver],[10,10]);
+    use(); const sw={...wNew(),id:'t1',stash:'own',yarn:'Test',w:12,h:14,unit:'cm',sts:18,stsOver:10,rows:24,rowsOver:10,hex:'#112233',grams:9}; // swatches
+    is('Swatch is complete',swatchError(sw),null); is('Swatch needs a size',swatchError({...sw,w:''})[0],'w');
+    Object.assign(S,swatchPatch(sw)); is('Swatch fills in the gauge',[(toIn('gSts')/toIn('gStsOver')*4).toFixed(1),(toIn('gRows')/toIn('gRowsOver')*4).toFixed(1),S.swW],['18.3','24.4',4.72]);
+    is('Swatch sets the picture',[artOf().r,artOf().g,artOf().b,artOf().gs.toFixed(2)],[17,34,51,'4.57']);
+    is('Swatch lists its yarns once',new Set(STASH.map(y=>y.id)).size,STASH.length);
+    is('Swatch sizes are written in eighths',[fmtSw(4.72),fmtSw(5),fmtSw(0.5)],['4¾ in','5 in','½ in']);
     const base={type:'raglan',split:'uneven',bust:42,upper:38,setin:8,biceps:12.5,wrist:7,length:29,sleeve:18.5,bicEase:2,cross:14.25,neckW:11,frontNeckD:3.25,shape:'straight'};
     o=use({...base,bustEase:4.5,upperEase:2.4,sleeveTop:2.6,underRag:1}); // raglan example, p. 43
     is('Raglan: sts after bind-off, neck, rows',[o.afterB,o.Nb,o.Rg],[o.backSts-10,56,56]); // the book leaves the neck at 55; here it is rounded to an even number
